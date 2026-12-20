@@ -1536,7 +1536,7 @@ html[data-tl-appearance="jeran-light"]{--muscle-primary:var(--lime);--muscle-out
 html[data-tl-appearance="forest"]{--muscle-primary:var(--lime);--muscle-outline-primary:#B4CC98}
 html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-primary:#364A28}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.46'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.47'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -5550,7 +5550,7 @@ function tlCsvText(){
   for(const e of Array.isArray(s.entries)?s.entries:[]){const f=FAM[e.fid],vi=(e.variant!==''&&e.variant!==null&&e.variant!==undefined)?Number(e.variant):-1;
    const vname=f&&vi>=0&&f.variants[vi]?variantDisplayName(f,vi):'';const unit=e.unit==='sec'?(en?'sec':'sek'):'reps';
    (Array.isArray(e.sets)?e.sets:[]).forEach((x,i)=>{for(const k of (e.sides?['a','b']:['a'])){const role=sideRole(x,k);
-    rows.push([date,s.id,SLOT_NAME[s.slot]||s.slot||'',f?.name||e.fid,f?CHAIN_NAMES[f.chain]||f.chain||'':'',f?.level||'',vname,unit,i+1,e.sides?(k==='a'?(en?'L':'V'):(en?'R':'H')):'',role,x.done?(en?'yes':'ja'):(en?'no':'nej')].map((v,j)=>j===8?String(v):txt(v)).concat([role==='skip'?'':num(x[k]),x.load!==undefined&&supportsExternalLoad(e)?num(x.load):'']).join(sep));}});}}
+    rows.push([date,s.id,SLOT_NAME[s.slot]||s.slot||'',f?.name||e.fid,f?CHAIN_NAMES[f.chain]||f.chain||'':'',f?.level||'',vname,unit,i+1,e.sides?(k==='a'?(en?'L':'V'):(en?'R':'H')):'',role,x.done?(en?'yes':'ja'):(en?'no':'nej')].map((v,j)=>j===8?String(v):txt(v)).concat([role==='skip'?'':num(x[k]),x.load!==undefined&&supportsExternalLoad(e)?num(/^\d+$/.test(String(x.load).trim())?String(x.load).trim()+'.0':x.load):'']).join(sep));}});}}
  return rows.join('\r\n')+'\r\n';
 }
 // CSV is saved as Windows-1252: Google Sheets on Android ignores a UTF-8 BOM and showed Ã/ï»¿ instead of Å/Ä/Ö. Swedish and English fit; anything else becomes "?".
@@ -5824,6 +5824,10 @@ root.addEventListener('keydown',ev=>{
 });
 root.addEventListener('change',e=>tlGuardAction(()=>{const t=e.target;if(t.id==='backupFile'){const f=t.files?.[0];if(f)loadBackup(f);t.value='';return}onChange(t);if(t instanceof HTMLSelectElement&&tlPointerUse)[0,120,400].forEach(ms=>setTimeout(()=>{const ae=document.activeElement;if(ae instanceof HTMLSelectElement)ae.blur();},ms));}));
 root.addEventListener('input',e=>tlGuardAction(()=>onInput(e.target)));
+// Weights always show at least one decimal ("78" -> "78,0"), also straight after typing, not only after the next render.
+function tlNormalizeWeightInput(e){const t=e.target;if(!(t instanceof HTMLInputElement)||!['load','bodyweight'].includes(t.dataset.input))return;const raw=t.value.trim();if(raw===''||!/^\d+(?:[.,]\d+)?$/.test(raw))return;const shown=tlMassFromStorage(tlMassToStorage(raw));if(shown&&shown!==t.value)t.value=shown;}
+root.addEventListener('focusout',tlNormalizeWeightInput);
+root.addEventListener('change',tlNormalizeWeightInput);
 document.documentElement.dataset.tlAppearance=tlSettings.appearance;render();
 setInterval(()=>{tickWorkout();updateRestDisplays();if(activeStopwatch)updateStopwatchDisplay()},250);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){bsSyncWakeLock();tickWorkout();updateRestDisplays();updateStopwatchDisplay()}});
