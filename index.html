@@ -75,7 +75,6 @@ textarea{resize:vertical}
 .set .setinputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:var(--space-2);align-items:end;margin-top:var(--space-3)}
 .set .setinputs.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 .set .check{min-height:var(--control-height);padding:var(--space-2) var(--space-1);display:flex;align-items:center;gap:var(--space-2);font-size:13px;font-weight:700}
-.bw-input{max-width:260px}
 .loadfield{display:block;margin-top:var(--space-3);max-width:260px}
 .loadfield .label{margin-bottom:var(--space-2)}
 .set.done input[readonly]{cursor:default}
@@ -509,12 +508,6 @@ html,body,button,a,summary,label,input,select,textarea,[role="button"],[tabindex
 .ux-exercise:not([open])>summary:hover,.ux-panel:not([open])>summary:hover,.ux-entry-settings:not([open])>summary:hover,.ux-simple-panel:not([open])>summary:hover{background:transparent}
 }
 /* Body weight belongs in visible workout preparations. */
-.ux-prep-bodyweight{border:1px solid var(--line);border-radius:var(--card-radius);padding:var(--space-4);display:grid;gap:var(--space-2)}
-.ux-prep-bodyweight .ux-prep-bw-heading{font-size:16px;font-weight:800;color:var(--ink);line-height:1.3}
-.ux-prep-bodyweight .ux-prep-bw-description{font-size:12px;color:var(--muted);line-height:1.4}
-.ux-prep-bodyweight .ux-bw-row{display:flex;align-items:center;gap:var(--space-3)}
-.ux-prep-bodyweight .ux-bw-row input{flex:0 1 180px;min-width:0;max-width:210px}
-.ux-prep-bodyweight .ux-bw-unit{font-size:14px;color:var(--muted);font-weight:700}
 /* Historical edits use a dedicated, compact editor, never the workout UI. */
 .history-editor{display:grid}
 .history-editor .hist-edit-kicker{letter-spacing:0.06em;text-transform:uppercase;font-weight:800}
@@ -771,12 +764,7 @@ html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[da
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-level-badge{color:var(--lime);background:var(--tl-soft-accent);border-color:var(--tl-soft-accent-border)}
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .variant-group{color:var(--lime)}
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .variant-item{border-top-color:var(--line)}
-/* Pass preparation: no dark-green bodyweight inset, including light theme */
-html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-prep-bodyweight{background:var(--card);color:var(--ink);border-color:var(--line)}
-html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-prep-bodyweight .ux-prep-bw-heading{color:var(--ink)}
-html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-prep-bodyweight .ux-prep-bw-description,html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-prep-bodyweight .ux-bw-unit{color:var(--muted)}
-html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-prep-bodyweight input{background:var(--tl-field);color:var(--ink);border-color:var(--line)}
-/* Training cards, completed sets, drag/order controls, rest and feedback */
+html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) /* Training cards, completed sets, drag/order controls, rest and feedback */
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .set.done{background:var(--tl-complete);border-color:var(--tl-soft-accent-border)}
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .set.done input[readonly]{background:var(--tl-field);color:var(--ink);border-color:var(--line)}
 html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .side-feedback-row strong,html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[data-tl-appearance="forest"],[data-tl-appearance="linen"]) .ux-l3-added{color:var(--lime)}
@@ -1535,8 +1523,23 @@ html[data-tl-appearance="jeran-dark"]{--muscle-primary:var(--lime);--muscle-outl
 html[data-tl-appearance="jeran-light"]{--muscle-primary:var(--lime);--muscle-outline-primary:#7E5638}
 html[data-tl-appearance="forest"]{--muscle-primary:var(--lime);--muscle-outline-primary:#B4CC98}
 html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-primary:#364A28}
+
+/* Trends (Träningsanalys) */
+.tlt-title{margin:var(--space-3) 0 var(--space-1);font-size:16px;font-weight:800;color:var(--ink);line-height:1.3}
+.tlt-switch{margin-top:var(--space-2)}
+.tlt-chart{display:block;width:100%;height:auto;margin-top:var(--space-2)}
+.tlt-grid{stroke:var(--line);stroke-width:1;opacity:.5}
+.tlt-grid.tlt-base{opacity:1}
+.tlt-tick{fill:var(--muted);font-size:10px}
+.tlt-val{fill:var(--ink);font-size:10px;font-weight:700;text-anchor:middle}
+.tlt-pass{fill:var(--lime)}
+.tlt-goal{stroke:var(--goal);stroke-width:1.5;stroke-dasharray:4 4}
+.tlt-goal-text{fill:var(--goal)}
+.tlt-legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-top:var(--space-3);font-size:12px;color:var(--ink)}
+.tlt-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:var(--space-1)}
+.tlt-note{margin-top:var(--space-2)}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.47'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.49'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -1936,7 +1939,7 @@ function tlLocalizeMarkup(scope){
  for(const el of scope.querySelectorAll('[aria-label],[placeholder],[title]'))for(const attr of ['aria-label','placeholder','title']){
   if(!el.hasAttribute(attr))continue;const old=el.getAttribute(attr);let v=tlTranslateText(old);if(tlSettings.massUnit==='lb')v=v.replace(/\bkg\b/g,'lb');if(attr==='placeholder'&&tlSettings.region==='US')v=v.replace(/(\d),(\d)/g,'$1.$2');if(v!==old)el.setAttribute(attr,v);
  }
- for(const el of scope.querySelectorAll('input[data-input="load"],input[data-input="bodyweight"]')){el.value=tlMassFromStorage(el.value);}
+ for(const el of scope.querySelectorAll('input[data-input="load"]')){el.value=tlMassFromStorage(el.value);}
 }
 function tlSettingsPage(){
  const t=tlSettings.language==='en';const item=(heading,sub,key,choices)=>`<section class="tl-setting-group"><div class="tl-setting-heading">${esc(heading)}</div>${sub?`<div class="tl-setting-description">${esc(sub)}</div>`:''}<div class="tl-setting-options" role="group" aria-label="${esc(heading)}">${choices.map(([v,label])=>`<button type="button" data-tl-setting="${key}" data-value="${v}" aria-pressed="${tlSettings[key]===v}">${esc(label)}</button>`).join('')}</div></section>`;
@@ -2821,8 +2824,6 @@ function beginWorkout(){
  const incompleteLevel3=(FOCUS[a.slot]||[]).filter(ch=>main1[ch]&&a.levels[ch]===3&&!level3Selected(ch));
  if(incompleteLevel3.length)return toast('Välj minst en Level 3-övning för '+incompleteLevel3.map(x=>CHAIN_NAMES[x]).join(', ')+' innan du startar passet.');
  if(!a.entries.length)return toast('Välj minst en övning innan du startar passet.');
- const bw=String(a.bodyweight??'').trim();
- if(bw&&(!/^\d+(?:[,.]\d+)?$/.test(bw)||!(Number(bw.replace(',','.'))>0))){document.getElementById('prepBodyweight')?.scrollIntoView({block:'center'});return toast('Ange träningsvikt som ett positivt tal i '+tlSettings.massUnit+'.');}
  a.started=now();a.phase='active';a.timeTracking={activeMs:0,runningSince:a.started,blocks:[]};
  const first=a.entries[0];openExerciseId=first.id;a.flowFocusId=first.id;
  a.flowNextNotice='Första övningen öppnad';
@@ -3815,7 +3816,7 @@ function historyEditView(){
  <p class="hist-edit-time-hint" id="tlHistoryCompletionWarning" ${tlHistoryCompletionWarning(a)?'':'hidden'}>${esc(tlHistoryCompletionWarning(a))}</p>
  ${tlHistoryTimingConflict(a)?`<p class="hist-edit-time-hint invalid" id="tlHistoryTimingConflict">${tlSettings.language==='en'?'The recorded training duration is longer than the selected time interval. Restore the actual start/end times, then edit Active training duration.':'Den registrerade träningstiden är längre än tidsintervallet. Återställ de verkliga start-/sluttiderna och justera sedan Aktiv träningstid.'}</p>`:''}
  <p class="hist-edit-time-hint" id="tlHistoryEditTimeStatus" aria-live="polite">${tlSettings.language==='en'?'End cannot be before start. Active training duration may not exceed the whole interval.':'Sluttiden får inte vara före starttiden. Aktiv träningstid får inte överstiga hela intervallet.'}</p></div>
- <div class="hist-edit-info">${label('Träningsvikt (kg) · valfritt',`<input type="text" inputmode="decimal" autocomplete="off" data-input="bodyweight" value="${esc(a.bodyweight??'')}" placeholder="t.ex. 77,5">`)}</div>
+ 
  <h2 class="hist-edit-heading">Registrerade övningar</h2>${entryBlocks||'<p class="ux-subtle">Inga övningar sparade.</p>'}
  <div class="hist-edit-info">${label('Anteckning · valfri',`<textarea rows="3" data-input="sessionNotes" placeholder="Anteckningar om passet">${esc(a.notes??'')}</textarea>`)}</div>
  <div class="hist-edit-actions">${button('Spara ändringar','finish','primary full')}${button('Avbryt redigering','askDiscard','ghost full')}<p class="hist-edit-footer">Ändringarna gäller endast det valda historikpasset. Programrotationen påverkas inte.</p></div>
@@ -3855,10 +3856,10 @@ function workout(){
  const configLabel=`${chs.filter(ch=>main1[ch]).map(ch=>CHAIN_NAMES[ch]+': '+(a.levels[ch]===null?'Välj Level':'Level '+a.levels[ch])).join(' · ')||'Stödkedjor'}`;
  const isActive=!setup;
  return chrome(`<div class="ux-page-head"><div class="ux-kicker">${a.kind==='next'?`${setup?'NÄSTA PASS':'PÅGÅENDE PASS'} · ${esc(workoutPositionLabel(a))}`:a.kind==='retro'?'Efterregistrering':a.kind==='edit'?'Redigera pass':a.kind==='custom'?'EGET PASS':'Fristående pass'}</div><h1 class="h1">${esc(a.customName||SLOT_NAME[a.slot])}</h1>${a.kind==='next'&&PLAN[a.planId]?.freq?`<p class="ux-workout-frequency">${esc(tlPlanFrequencyLabel(a.planId))}</p>`:''}${(()=>{const clock=!setup&&a.kind!=='edit'&&a.kind!=='retro';const line=setup?'Förberedelser':a.kind==='edit'?'Redigering av sparat pass':a.kind==='retro'?'Efterregistrerat pass':`Träningstid <strong id="workoutElapsed" class="elapsed-time">${durationText(a)}</strong>`;return clock?'':`<p class="ux-workout-state-line">${line}</p>`})()}</div>${!setup&&a.kind!=='edit'&&a.kind!=='retro'?`<p class="ux-workout-state-line ux-sticky-clock">Träningstid <strong id="workoutElapsed" class="elapsed-time">${durationText(a)}</strong></p>`:''}
- ${setup?`<section class="ux-prep-bodyweight" aria-labelledby="prepBWHeading"><label class="ux-prep-bw-heading" id="prepBWHeading" for="prepBodyweight">Träningsvikt</label><div class="ux-bw-row"><input id="prepBodyweight" type="text" inputmode="decimal" autocomplete="off" data-input="bodyweight" aria-label="Träningsvikt i kilogram" placeholder="t.ex. 76,4" value="${esc(a.bodyweight??'')}"><span class="ux-bw-unit">kg</span></div><div class="ux-prep-bw-description">Din vikt med kläder och skor · valfritt</div></section>`:''}
+
  ${setup&&missing.length?`<div class="ux-sticky-prompt">Välj Level för ${missing.map(ch=>esc(CHAIN_NAMES[ch])).join(', ')} innan du startar.</div>`:setup?`<div class="ux-head-actions">${button('Starta pass','beginWorkout','primary full')}</div>`:''}
  ${levelControls?`<details class="ux-panel" ${uxAttr('workout-levels',missing.length>0)}><summary><div class="grow"><strong>Träningsomfattning</strong><div class="ux-subtle">${esc(configLabel)}</div></div></summary><div class="ux-panel-body">${levelControls}<p class="ux-subtle">Level väljer antal övningar, inte svårighetsgrad.</p></div></details>`:''}
- <details class="ux-panel" ${uxAttr('workout-options')}><summary><div class="grow"><strong>Passinställningar</strong><div class="ux-subtle">${esc(({straight:'Raka set',superset:'Superset · parvis',circuit:'Level-rundor'}[a.format]||'Setformat valfritt'))}${a.bodyweight?' · '+esc(tlMassDisplay(a.bodyweight)):''}</div></div></summary><div class="ux-panel-body">${setup?'':label('Träningsvikt (kg) · valfritt',`<input class="bw-input" type="text" inputmode="decimal" autocomplete="off" data-input="bodyweight" aria-label="Träningsvikt i kg för detta pass" placeholder="t.ex. 76,4" value="${esc(a.bodyweight??'')}">`)}${pickerField('Träningsflöde',pickerButton('format',({straight:'Raka set',superset:'Superset · parvis',circuit:'Level-rundor'}[a.format]||'Välj vid behov'),'','',!a.format))}${a.kind==='custom'?'':`<label class="row muted small"><input type="checkbox" data-change="rotationEnabled" ${model.rotationEnabled!==false?'checked':''}> Rotera Level 1, 2 och 4 automatiskt</label><p class="ux-subtle">Gäller kommande schemapass, inte dagens redan öppnade pass. Level 3 ordnas manuellt.</p>`}${'<p class="ux-flow-note">Level-rundor: ett set av varje övning på leveln, sedan nästa runda. Superset: två och två inom leveln. Appen växlar efter Klart och visar autoreglerad vila. Du kan alltid byta övning själv.</p>'}${a.kind==='custom'?'':`<div class="ux-reset-actions">${button('Återställ level- och övningsordning','resetOrder','ghost sm')}<span class="ux-reset-help">Innan du registrerat set återställs både levels och övningar. Efter registrering kan bara orörda levels interna ordning återställas.</span>${['next','other'].includes(a.kind)?`${button('Återställ hela passet…','askResetWorkout','sm ghost danger')}<span class="ux-reset-help">Börja om från förberedelser. Kräver bekräftelse och tar bort osparade uppgifter i detta pass.</span>`:''}</div>`}</div></details>
+ <details class="ux-panel" ${uxAttr('workout-options')}><summary><div class="grow"><strong>Passinställningar</strong><div class="ux-subtle">${esc(({straight:'Raka set',superset:'Superset · parvis',circuit:'Level-rundor'}[a.format]||'Setformat valfritt'))}</div></div></summary><div class="ux-panel-body">${pickerField('Träningsflöde',pickerButton('format',({straight:'Raka set',superset:'Superset · parvis',circuit:'Level-rundor'}[a.format]||'Välj vid behov'),'','',!a.format))}${a.kind==='custom'?'':`<label class="row muted small"><input type="checkbox" data-change="rotationEnabled" ${model.rotationEnabled!==false?'checked':''}> Rotera Level 1, 2 och 4 automatiskt</label><p class="ux-subtle">Gäller kommande schemapass, inte dagens redan öppnade pass. Level 3 ordnas manuellt.</p>`}${'<p class="ux-flow-note">Level-rundor: ett set av varje övning på leveln, sedan nästa runda. Superset: två och två inom leveln. Appen växlar efter Klart och visar autoreglerad vila. Du kan alltid byta övning själv.</p>'}${a.kind==='custom'?'':`<div class="ux-reset-actions">${button('Återställ level- och övningsordning','resetOrder','ghost sm')}<span class="ux-reset-help">Innan du registrerat set återställs både levels och övningar. Efter registrering kan bara orörda levels interna ordning återställas.</span>${['next','other'].includes(a.kind)?`${button('Återställ hela passet…','askResetWorkout','sm ghost danger')}<span class="ux-reset-help">Börja om från förberedelser. Kräver bekräftelse och tar bort osparade uppgifter i detta pass.</span>`:''}</div>`}</div></details>
  ${a.kind==='custom'?'':level3TipsMarkup(a)}
  <section class="ux-section"><div class="ux-section-heading"><h2 class="ux-section-title">Övningar</h2><div class="ux-order-head"><span class="ux-subtle" aria-label="Totalt ${a.entries.length} övningar">${a.entries.length}</span></div></div>${isActive&&flowEnabled(a)?`<p class="ux-flow-progress">Level för level · ett set per övning och runda. ${a.flowNextNotice?esc(a.flowNextNotice):'Öppna första övningen för att börja.'}</p>`:''}${tlLevelSequence(a).length>1?`<details class="ux-help bs-order-help" ${uxAttr('help:order')}><summary>Så ändrar du ordningen</summary><div class="ux-help-body"><p class="ux-order-info">Dra i handtaget med sex punkter vid en <strong>Level-rubrik</strong> för att flytta hela leveln. Använd samma handtag på övningskorten för att ändra ordningen inom leveln. Level-ordningen gäller dagens pass och låses när du börjar registrera set.</p></div></details>`:''}<div class="ux-exercises">${renderExerciseList(a.entries,setup)}</div></section>
  ${a.kind==='custom'?`<p class="tl-builder-disclaimer">Eget pass · Övningsvalet sparas med detta pass. Passet påverkar inte Beautiful Strengths programrotation.</p>`:`<details class="ux-panel" ${uxAttr('workout-addons')}><summary><strong>+ Lägg till övning</strong></summary><div class="ux-panel-body"><p class="ux-subtle">Komplettera dagens pass med Level 3 eller Level 4.</p>${pickerField('Level 3',pickerButton('addChoice',FAM[addChoice]?.name||'Välj Level 3-övning','','',!addChoice))}${pickerField('Level 4',pickerButton('supportChoice',FAM[supportChoice]?.name||'Välj stödövning','','',!supportChoice))}<label class="row muted small"><input type="checkbox" data-change="saveAccessory" ${saveAccessory?'checked':''}> Kom ihåg för den här passtypen</label>${button('Lägg till vald övning','appendExercise','primary full')}${(model.addons[model.planId+'::'+a.slot]||[]).length?`${button('Rensa sparade tillägg','clearAddons','sm ghost')}<p class="ux-subtle">Sparade: ${(model.addons[model.planId+'::'+a.slot]||[]).map(fid=>esc(FAM[fid]?.name||fid)).join(', ')}</p>`:''}</div></details>`}
@@ -3926,6 +3927,69 @@ function tlMovementDetailMarkup(chain,stats){
  return `<div class="tlm-detail-head"><strong>${esc(CHAIN_NAMES[chain])}</strong><span class="tlm-count">${stat.sets} set</span></div><div class="tlm-detail-list">${items.length?items.map(([fid,n])=>`<div class="tlm-exercise"><b>${esc(FAM[fid]?.name||fid)}</b><span>${n} set</span></div>`).join(''):`<span>${esc(tlTranslateText('Inga genomförda set inom denna kedja för perioden.'))}</span>`}</div>`;
 }
 function tlAnalysisRecords(records){return historyDay?records.filter(s=>localDay(tlSessionDate(s))===historyDay):records;}
+// Trends under Träningsanalys: weekly workouts and sets per chain, built from the same filtered records as the chain map.
+let tlTrendView='sessions',tlTrendRecords=[];
+function tlTrendWeeks(records){
+ const pad=n=>String(n).padStart(2,'0'),mon=d=>{const x=new Date(d);return new Date(x.getFullYear(),x.getMonth(),x.getDate()-((x.getDay()+6)%7));};
+ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ const by=new Map();
+ for(const r of records){const d=new Date(tlSessionDate(r));if(Number.isNaN(+d))continue;const m=mon(d),k=key(m);if(!by.has(k))by.set(k,{start:m,list:[]});by.get(k).list.push(r);}
+ if(!by.size)return [];
+ const starts=[...by.values()].map(v=>+v.start),first=new Date(Math.min(...starts)),last=new Date(Math.max(...starts)),weeks=[];
+ for(let d=first;+d<=+last;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)){const g=by.get(key(d)),list=g?g.list:[];weeks.push({start:d,pass:list.length,sets:tlMovementStats(list)});}
+ return weeks.slice(-16);
+}
+function tlTrendScale(max){const steps=[1,2,4,5,8,10,16,20,25,40,50,100];const step=steps.find(x=>Math.ceil(Math.max(max,1)/x)<=4)||100,top=Math.max(step,Math.ceil(max/step)*step),ticks=[];for(let v=0;v<=top;v+=step)ticks.push(v);return {top,ticks};}
+function tlTrendChartMarkup(weeks,view,en){
+ const W=326,H=170,pl=26,pr=6,pt=12,pb=22,n=weeks.length,bw=(W-pl-pr)/n,goal=Number(tlSettings.weeklyGoal)||0;
+ const lang=en?(tlSettings.region==='US'?'en-US':'en-GB'):'sv-SE',lab=w=>w.start.toLocaleDateString(lang,{day:'numeric',month:'numeric'});
+ const chainOf=w=>TL_MOVEMENT_CHAINS.map(c=>[c,w.sets[c].sets]);
+ const totals=weeks.map(w=>view==='sessions'?w.pass:chainOf(w).reduce((a,[,v])=>a+v,0));
+ const sc=tlTrendScale(Math.max(...totals,view==='sessions'?goal:0)),y=v=>pt+(H-pt-pb)*(1-v/sc.top),f=v=>Math.round(v*10)/10;
+ const step=n<=9?2:Math.ceil(n/6);
+ let o=`<svg class="tlt-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">`;
+ for(const t of sc.ticks)o+=`<line class="tlt-grid${t===0?' tlt-base':''}" x1="${pl}" x2="${W-pr}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="tlt-tick" x="${pl-6}" y="${f(y(t)+4)}" text-anchor="end">${t}</text>`;
+ weeks.forEach((w,i)=>{
+  const x=pl+i*bw+bw*.2,bwid=bw*.6,total=totals[i];
+  if(view==='sessions'){
+   if(total>0){const top=y(total);o+=`<path class="tlt-pass" d="M${f(x)},${f(y(0))} V${f(top+4)} Q${f(x)},${f(top)} ${f(x+4)},${f(top)} H${f(x+bwid-4)} Q${f(x+bwid)},${f(top)} ${f(x+bwid)},${f(top+4)} V${f(y(0))} Z"><title>${lab(w)}: ${total}</title></path>`;}
+  }else{
+   let acc=0;const segs=chainOf(w).filter(([,v])=>v>0);
+   segs.forEach(([c,v],j)=>{const y0=y(acc),y1=y(acc+v);acc+=v;const last=j===segs.length-1,h=Math.max(y0-y1-(last?0:1),1);
+    o+=last?`<path style="fill:var(--ch-${c})" d="M${f(x)},${f(y1+h)} V${f(y1+4)} Q${f(x)},${f(y1)} ${f(x+4)},${f(y1)} H${f(x+bwid-4)} Q${f(x+bwid)},${f(y1)} ${f(x+bwid)},${f(y1+4)} V${f(y1+h)} Z"><title>${esc(CHAIN_NAMES[c])} ${v}</title></path>`:`<rect style="fill:var(--ch-${c})" x="${f(x)}" y="${f(y1)}" width="${f(bwid)}" height="${f(h)}"><title>${esc(CHAIN_NAMES[c])} ${v}</title></rect>`;});
+  }
+  if(total>0)o+=`<text class="tlt-val" x="${f(x+bwid/2)}" y="${f(y(total)-4)}">${total}</text>`;
+  if(i%step===0||i===n-1)o+=`<text class="tlt-tick" x="${f(x+bwid/2)}" y="${H-6}" text-anchor="middle">${lab(w)}</text>`;
+ });
+ if(view==='sessions'&&goal)o+=`<line class="tlt-goal" x1="${pl}" x2="${W-pr}" y1="${f(y(goal))}" y2="${f(y(goal))}"/><text class="tlt-tick tlt-goal-text" x="${pl+2}" y="${f(y(goal)-4)}">${en?'Goal':'Mål'} ${goal}</text>`;
+ return o+'</svg>';
+}
+function tlTrendBodyMarkup(records){
+ const en=tlSettings.language==='en',weeks=tlTrendWeeks(records);
+ if(!weeks.length)return '';
+ const view=tlTrendView,goal=Number(tlSettings.weeklyGoal)||0,lang=en?(tlSettings.region==='US'?'en-US':'en-GB'):'sv-SE';
+ const lab=w=>w.start.toLocaleDateString(lang,{day:'numeric',month:'numeric'});
+ const now=new Date(),thisWeek=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)),running=+weeks[weeks.length-1].start===+thisWeek;
+ const title=view==='sessions'?(en?'Workouts per week':'Pass per vecka'):(en?'Sets per chain and week':'Set per kedja och vecka');
+ const sub=view==='sessions'?(goal?(en?`Dashed line = your weekly goal (${goal}).`:`Streckad linje = ditt veckomål (${goal}).`):(en?'Completed workouts per week.':'Genomförda pass per vecka.')):(en?'Completed work sets; one-sided sets count as one.':'Genomförda arbetsset, ensidiga set räknas som ett.');
+ const legend=view==='chains'?`<div class="tlt-legend">${TL_MOVEMENT_CHAINS.map(c=>`<span><i style="background:var(--ch-${c})"></i>${esc(CHAIN_NAMES[c])}</span>`).join('')}</div>`:'';
+ const rows=weeks.map(w=>`<tr><th scope="row">${lab(w)}</th><td>${w.pass}</td>${TL_MOVEMENT_CHAINS.map(c=>`<td>${w.sets[c].sets}</td>`).join('')}</tr>`).join('');
+ const table=`<table class="sr-only"><caption>${en?'Weekly workouts and sets per chain':'Pass och set per kedja och vecka'}</caption><thead><tr><th>${en?'Week from':'Vecka från'}</th><th>${en?'Workouts':'Pass'}</th>${TL_MOVEMENT_CHAINS.map(c=>`<th>${esc(CHAIN_NAMES[c])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+ return `<div class="tlmu-switch tlt-switch" role="group" aria-label="${en?'Trend view':'Trendvy'}"><button type="button" data-act="historyTrendView" data-view="sessions" aria-pressed="${view==='sessions'}">${en?'Workouts':'Pass'}</button><button type="button" data-act="historyTrendView" data-view="chains" aria-pressed="${view==='chains'}">${en?'Chains':'Kedjor'}</button></div><h3 class="tlt-title">${title}</h3><p class="tlm-subtitle">${sub}</p>${tlTrendChartMarkup(weeks,view,en)}${legend}${running?`<p class="tlm-subtitle tlt-note">${en?'The current week is counted so far.':'Aktuell vecka räknas hittills.'}</p>`:''}${table}`;
+}
+function tlTrendsMarkup(records){
+ if(historyDay)return '';
+ tlTrendRecords=records;
+ const body=tlTrendBodyMarkup(records);if(!body)return '';
+ const en=tlSettings.language==='en';
+ return `<details class="tlm-panel tlt-panel" ${uxAttr('history-trends',false)}><summary><span class="bs-map-summary-lines"><span>${en?'Trends':'Trender'}</span></span></summary><div class="tlm-inner"><p class="tlm-subtitle">${en?'Follows the selected date filter. Weeks run Monday to Sunday.':'Följer valt datumfilter. Veckor räknas måndag–söndag.'}</p><div class="tlt-body">${body}</div></div></details>`;
+}
+function tlTrendChange(view){
+ if(!['sessions','chains'].includes(view)||view===tlTrendView)return;
+ tlTrendView=view;
+ const host=document.querySelector('.tlt-body');if(!host){render();return;}
+ host.innerHTML=tlTrendBodyMarkup(tlTrendRecords);tlLocalizeMarkup(host);
+}
 function tlMovementMap(records){
  const shown=tlAnalysisRecords(records);
  const stats=tlMovementStats(shown);
@@ -5127,7 +5191,7 @@ function bsHistoryDateControl(kind,value){
 }
 function historyScreen(){if(viewSessionId)return historyDetail();const records=historyRecords();const viewTabs=`<div class="history-view-tabs" role="group" aria-label="Historikvy"><button class="hist-tab ${historyView==='calendar'?'active':''}" data-act="historyViewCalendar" aria-pressed="${historyView==='calendar'}">Kalender</button><button class="hist-tab ${historyView==='list'?'active':''}" data-act="historyViewList" aria-pressed="${historyView==='list'}">Lista</button></div>`;const filterButtons=[['all','Alla'],['30','30 dagar'],['90','90 dagar'],['custom','Egen period']].map(([k,v])=>`<button class="hist-filter ${historyRange===k?'active':''}" data-act="historyFilter" data-range="${k}" aria-pressed="${historyRange===k}">${v}</button>`).join('');const controls=`<div class="history-filterbar" role="group" aria-label="Datumfilter">${filterButtons}</div>${historyRange==='custom'?`<section class="card bs-custom-period" aria-label="${tlSettings.language==='en'?'Custom range':'Egen period'}"><div class="bs-period-head"><strong>${tlSettings.language==='en'?'Custom range':'Egen period'}</strong><span>${tlSettings.language==='en'?'Updates automatically':'Uppdateras direkt'}</span></div>${bsHistoryDateControl('start',historyStart)}${bsHistoryDateControl('end',historyEnd)}<p class="bs-period-hint">${tlSettings.language==='en'?'Without an end date, sessions from the start date onward are shown.':'Utan slutdatum visas pass från startdatum och framåt.'}</p></section>`:''}${historyCountMarkup(records)}`;
  const retro=`<div class="card history-retro"> <h2 class="h2">Efterregistrera pass</h2><p class="helptext">Välj passtyp och de faktiska start- och sluttiderna. Passet läggs i historiken utan att flytta rotationen.</p>${label('Passtyp',`<select id="retroSlot">${options([...new Set([...Object.keys(FOCUS)])].map(k=>({v:k,t:SLOT_NAME[k]+' · '+FOCUS[k].map(c=>CHAIN_NAMES[c]).join(', ')})),'','Välj passtyp')}</select>`)}<div class="history-dates">${label('Starttid',`<input type="datetime-local" id="retroStart">`)}${label('Sluttid',`<input type="datetime-local" id="retroEnd">`)}</div>${button('Fortsätt till passet','historyRetroStart','primary full')}</div>`;
- chrome(`<h1 class="h1">Historik</h1><p class="lede">Genomförda pass</p>${viewTabs}${ed()?`<section class="card" aria-label="Osparad historikredigering"><strong>Osparad historikredigering</strong><p class="helptext">${esc(SLOT_NAME[ed().slot]||ed().slot)} · Inga ändringar är sparade i historiken ännu.</p>${button('Fortsätt redigera','resumeEdit','ghost full')}</section>`:''}${controls}${historyView==='list'?(records.length?`<div class="history-list">${records.map(historyEntry).join('')}</div>`:'<div class="empty">Inga pass under den valda perioden.</div>'):`<div class="history-calendar-wrap">${historyCalendar(records)}</div>`}<section class="history-analysis-section" aria-labelledby="history-analysis-heading"><div class="history-analysis-heading"><h2 id="history-analysis-heading">${tlSettings.language==='en'?'Training analysis':'Träningsanalys'}</h2><p>${tlSettings.language==='en'?(historyDay?'Summary for the selected day':'Summary for the selected period'):(historyDay?'Sammanställning för vald dag':'Sammanställning för vald period')}</p></div>${tlMovementMap(records)}</section><section class="history-actions" aria-label="Historikåtgärder"><button class="btn full history-retro-button" data-act="historyRetroToggle" aria-expanded="${historyRetroOpen}">Efterregistrera pass</button>${historyRetroOpen?`<div id="historyRetroForm">${retro}</div>`:''}<div class="history-tools"><button class="btn" data-act="export">Exportera</button><button class="btn" data-act="import">Importera</button></div><p class="helptext">Exportera en säkerhetskopia regelbundet, särskilt innan du byter lokal adress eller webbläsare. Importera granskar filen innan den ersätter dina data.</p><button class="btn full" data-act="exportCsv">Exportera som CSV (kalkylblad)</button><p class="helptext">CSV innehåller alla sparade set, ett per rad, för kalkylblad. Den kan inte importeras och räknas inte som säkerhetskopia.</p><input type="file" accept="application/json,.json" id="backupFile" hidden></section>`);
+ chrome(`<h1 class="h1">Historik</h1><p class="lede">Genomförda pass</p>${viewTabs}${ed()?`<section class="card" aria-label="Osparad historikredigering"><strong>Osparad historikredigering</strong><p class="helptext">${esc(SLOT_NAME[ed().slot]||ed().slot)} · Inga ändringar är sparade i historiken ännu.</p>${button('Fortsätt redigera','resumeEdit','ghost full')}</section>`:''}${controls}${historyView==='list'?(records.length?`<div class="history-list">${records.map(historyEntry).join('')}</div>`:'<div class="empty">Inga pass under den valda perioden.</div>'):`<div class="history-calendar-wrap">${historyCalendar(records)}</div>`}<section class="history-analysis-section" aria-labelledby="history-analysis-heading"><div class="history-analysis-heading"><h2 id="history-analysis-heading">${tlSettings.language==='en'?'Training analysis':'Träningsanalys'}</h2><p>${tlSettings.language==='en'?(historyDay?'Summary for the selected day':'Summary for the selected period'):(historyDay?'Sammanställning för vald dag':'Sammanställning för vald period')}</p></div>${tlMovementMap(records)}${tlTrendsMarkup(records)}</section><section class="history-actions" aria-label="Historikåtgärder"><button class="btn full history-retro-button" data-act="historyRetroToggle" aria-expanded="${historyRetroOpen}">Efterregistrera pass</button>${historyRetroOpen?`<div id="historyRetroForm">${retro}</div>`:''}<div class="history-tools"><button class="btn" data-act="export">Exportera</button><button class="btn" data-act="import">Importera</button></div><p class="helptext">Exportera en säkerhetskopia regelbundet, särskilt innan du byter lokal adress eller webbläsare. Importera granskar filen innan den ersätter dina data.</p><button class="btn full" data-act="exportCsv">Exportera som CSV (kalkylblad)</button><p class="helptext">CSV innehåller alla sparade set, ett per rad, för kalkylblad. Den kan inte importeras och räknas inte som säkerhetskopia.</p><input type="file" accept="application/json,.json" id="backupFile" hidden></section>`);
 }
 
 // A saved unilateral set has independent numbering and may have a skipped side.
@@ -5150,7 +5214,7 @@ function bsHistorySetCard(e,x,i){
  if(!e.sides&&x.role==='warmup')extra.push(lang?'Warm-up':'Uppvärmning');
  return `<div class="bs-history-set ${x.done?'is-done':''}"><strong class="bs-history-set-head">${status} ${esc(head)}</strong><div class="bs-history-set-values">${lines.join('')}</div>${extra.length?`<span class="bs-history-set-extra">${extra.join(' · ')}</span>`:''}</div>`;
 }
-function historyDetail(){const s=model.sessions.find(x=>x.id===viewSessionId);if(!s){viewSessionId=null;return historyScreen()}let ex=s.entries.map(e=>{let f=FAM[e.fid],v=(e.variant!==''&&e.variant!==null&&e.variant!==undefined)?f?.variants[Number(e.variant)]:null;return `<div class="session-summary"${f&&CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''}><div class="row between"><strong>${esc(f?.name||e.fid)}</strong><span class="tag quiet">Level ${f?.level||'?'}</span></div><div class="muted small">${esc(v?variantDisplayName(f,Number(e.variant)):'Ingen variant noterad')} · ${esc(e.unit==='sec'?'sekunder':'reps')}${esc(tlPullModSummary(e))}</div>${e.fid==='BS-EX-002'&&e.modifiers?`<div class="muted small">${esc(diveModsText(e))}</div>`:''}${tlElevationNote(e)?`<div class="muted small">${esc(tlElevationNote(e))}</div>`:''}<div class="bs-history-sets">${e.sets.map((x,i)=>bsHistorySetCard(e,x,i)).join('')}</div></div>`}).join('');chrome(`<div class="eyebrow" style="margin-top:var(--space-2)">Sparat pass</div><h1 class="h1">${esc(s.customName||SLOT_NAME[s.slot]||s.slot)}</h1><p class="lede">${shortDate(tlSessionDate(s))} · ${shortTime(s.started)}–${shortTime(s.finished)}${String(s.bodyweight??'').trim()!==''?' · Träningsvikt '+esc(tlMassDisplay(s.bodyweight)):''}<span class="history-detail-duration">${s.timeTracking?(tlSettings.language==='en'?'Training time':'Träningstid'):(tlSettings.language==='en'?'Workout duration':'Total passtid')} <strong>${esc(duration(s))}</strong></span></p><div class="card">${ex||'<p class="muted">Inga registrerade övningar.</p>'}${bsBlocksMarkup(s)}${s.format?`<div class="source">Setformat: ${esc({straight:'Raka set',superset:'Superset · parvis',circuit:'Level-rundor'}[s.format]||s.format)}</div>`:''}${s.notes?`<div class="note">${esc(s.notes)}</div>`:''}</div><div class="history-detail-actions">${button('Redigera pass','editSaved','ghost')}${button('Radera pass','askDeleteSession','danger')}</div>`)}
+function historyDetail(){const s=model.sessions.find(x=>x.id===viewSessionId);if(!s){viewSessionId=null;return historyScreen()}let ex=s.entries.map(e=>{let f=FAM[e.fid],v=(e.variant!==''&&e.variant!==null&&e.variant!==undefined)?f?.variants[Number(e.variant)]:null;return `<div class="session-summary"${f&&CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''}><div class="row between"><strong>${esc(f?.name||e.fid)}</strong><span class="tag quiet">Level ${f?.level||'?'}</span></div><div class="muted small">${esc(v?variantDisplayName(f,Number(e.variant)):'Ingen variant noterad')} · ${esc(e.unit==='sec'?'sekunder':'reps')}${esc(tlPullModSummary(e))}</div>${e.fid==='BS-EX-002'&&e.modifiers?`<div class="muted small">${esc(diveModsText(e))}</div>`:''}${tlElevationNote(e)?`<div class="muted small">${esc(tlElevationNote(e))}</div>`:''}<div class="bs-history-sets">${e.sets.map((x,i)=>bsHistorySetCard(e,x,i)).join('')}</div></div>`}).join('');chrome(`<div class="eyebrow" style="margin-top:var(--space-2)">Sparat pass</div><h1 class="h1">${esc(s.customName||SLOT_NAME[s.slot]||s.slot)}</h1><p class="lede">${shortDate(tlSessionDate(s))} · ${shortTime(s.started)}–${shortTime(s.finished)}<span class="history-detail-duration">${s.timeTracking?(tlSettings.language==='en'?'Training time':'Träningstid'):(tlSettings.language==='en'?'Workout duration':'Total passtid')} <strong>${esc(duration(s))}</strong></span></p><div class="card">${ex||'<p class="muted">Inga registrerade övningar.</p>'}${bsBlocksMarkup(s)}${s.format?`<div class="source">Setformat: ${esc({straight:'Raka set',superset:'Superset · parvis',circuit:'Level-rundor'}[s.format]||s.format)}</div>`:''}${s.notes?`<div class="note">${esc(s.notes)}</div>`:''}</div><div class="history-detail-actions">${button('Redigera pass','editSaved','ghost')}${button('Radera pass','askDeleteSession','danger')}</div>`)}
 // Custom workout builder, separate from Beautiful Strength plan rotation.
 let builderPickFid='';
 function tlBlankCustomBuilder(){return {id:id(),name:'',format:'straight',items:[]};}
@@ -5342,7 +5406,7 @@ function tlSyncFavicon(){
 // Pågående utkast skapade före en regeländring får rätt sidindelning för sin variant (påverkar aldrig sparade pass).
 function tlSyncDraftSides(){const a=d();if(!a||!Array.isArray(a.entries))return;for(const e of a.entries){if(!e||!FAM[e.fid])continue;const want=tlSided(e.fid,e.variant);if(!!e.sides!==want){e.sides=want;}}}
 // Info and help panels close when the tab changes; panels belonging to the workout (workout-*, bs-set/load/freeze, help:<entry>) keep their state.
-function tlCloseInfoPanels(){for(const k of [...uxDisclosure.keys()])if(/^(home-info|plan:|history-|help:(catalog|chaintable|datacheck))/.test(k))uxDisclosure.delete(k);tlMovementSelected='all';tlMuscleView='front';}
+function tlCloseInfoPanels(){for(const k of [...uxDisclosure.keys()])if(/^(home-info|plan:|history-|help:(catalog|chaintable|datacheck))/.test(k))uxDisclosure.delete(k);tlMovementSelected='all';tlMuscleView='front';tlTrendView='sessions';}
 let tlLastTab=null;
 function render(){tlSyncDraftSides();if(tab!==tlLastTab){tlLastTab=tab;tlCloseInfoPanels();try{window.scrollTo(0,0);}catch(_){}}document.documentElement.dataset.tlAppearance=tlSettings.appearance;tlSyncFavicon();if(tlRecoveryState)return tlRecoveryView();if(activeStopwatch&&(!d()||d().phase!=='active'))stopStopwatch();if(tab==='settings')return tlSettingsPage();if(tab==='home')return home();if(tab==='plans')return plans();if(tab==='catalog')return catalog();if(tab==='method')return method();if(tab==='workout')return workout();if(tab==='builder')return tlBuilderView();if(tab==='historyEdit')return historyEditView();if(tab==='history')return historyScreen();tab='home';home()}
 function entryById(eid){return (tab==='historyEdit'?ed():d())?.entries.find(e=>e.id===eid)}
@@ -5458,7 +5522,7 @@ if(mode==='level'){updateLevels(t.dataset.chain,t.value);save();return render()}
  if(mode==='done'&&t.checked&&tab==='workout'&&d()?.phase==='active'&&openExerciseId&&openExerciseId!==e.id){scrollToFlowFocus();}
   return;
 }}
-function onInput(t){if(t.dataset.input==='customBuilderName'){if(model.customBuilder){model.customBuilder.name=t.value;save();}return;}if(t.id==='catSearch'){filter=t.value;let a=document.activeElement?.selectionStart;render();const search=document.getElementById('catSearch');if(search){search.focus();try{search.setSelectionRange(a,a)}catch(e){}}return}if(t.dataset.input==='bodyweight'){const a=tab==='historyEdit'?ed():d();if(a){a.bodyweight=tlMassToStorage(t.value);save()}return}if(t.dataset.input==='sessionNotes'){const a=tab==='historyEdit'?ed():d();if(a){a.notes=t.value;save()}return}if(['a','b','load'].includes(t.dataset.input)){let s=activeSet(t);if(s){if(s.done&&tab!=='historyEdit'){t.value=t.dataset.input==='load'?tlMassFromStorage(s.load):String(s[t.dataset.input]??'');return;}s[t.dataset.input]=t.dataset.input==='load'?tlMassToStorage(t.value):t.value;save();const eid=t.dataset.eid,level=FAM[entryById(eid)?.fid]?.level;if(levelHasRecordedWork(d(),level)){
+function onInput(t){if(t.dataset.input==='customBuilderName'){if(model.customBuilder){model.customBuilder.name=t.value;save();}return;}if(t.id==='catSearch'){filter=t.value;let a=document.activeElement?.selectionStart;render();const search=document.getElementById('catSearch');if(search){search.focus();try{search.setSelectionRange(a,a)}catch(e){}}return}if(t.dataset.input==='sessionNotes'){const a=tab==='historyEdit'?ed():d();if(a){a.notes=t.value;save()}return}if(['a','b','load'].includes(t.dataset.input)){let s=activeSet(t);if(s){if(s.done&&tab!=='historyEdit'){t.value=t.dataset.input==='load'?tlMassFromStorage(s.load):String(s[t.dataset.input]??'');return;}s[t.dataset.input]=t.dataset.input==='load'?tlMassToStorage(t.value):t.value;save();const eid=t.dataset.eid,level=FAM[entryById(eid)?.fid]?.level;if(levelHasRecordedWork(d(),level)){
  root.querySelectorAll(`.ux-order-item[data-order-level="${level}"] .ux-drag-handle`).forEach(el=>el.remove());
  root.querySelectorAll('[data-drag-level]').forEach(el=>el.remove());
 }}return}}
@@ -5470,8 +5534,6 @@ function finished(){
  if(a.entries.some(e=>e.sets.some(z=>z.done)&&e.variant===''))return toast('Välj progression för utförda övningar innan du sparar.');
  if(a.entries.some(e=>e.sets.some(z=>z.done&&!validSet(e,z))))return toast('Fyll i giltiga reps/tid för alla markerade set.');
  const numberPattern=/^\d+(?:[,.]\d+)?$/;
- const bw=String(a.bodyweight??'').trim();
- if(bw&&(!numberPattern.test(bw)||!(Number(bw.replace(',','.'))>0)))return toast('Träningsvikt ska vara ett positivt tal i '+tlSettings.massUnit+'.');
  if(a.entries.some(e=>e.sets.some(z=>String(z.load??'').trim()!==''&&!numberPattern.test(String(z.load).trim()))))return toast('Ange extra vikt som ett tal i '+tlSettings.massUnit+'.');
  const editing=tab==='historyEdit';
  if(editing){
@@ -5636,6 +5698,7 @@ function clickAct(t){let a=t.dataset.act;const eid=t.dataset.eid;if(!a)return;
  if(a==='builderDelete'){const template=(model.customTemplates||[]).find(x=>x.id===t.dataset.template);if(!template)return;modal={title:'Radera passmall?',message:'Passmallen '+template.name+' tas bort. Tidigare genomförda pass påverkas inte.',go:'deleteCustomTemplate',ok:'Radera mall',templateId:template.id};return render();}
  if(a==='historyMapSelect')return tlMovementSelect(t.dataset.chain);
  if(a==='historyMuscleView')return tlMuscleChange('view',t.dataset.view);
+ if(a==='historyTrendView')return tlTrendChange(t.dataset.view);
  if(a==='historyMuscleModel')return tlMuscleChange('model',t.dataset.model);
  if(a==='addLevel3Tip'){
   const draft=d(),fid=t.dataset.fid;
@@ -5825,7 +5888,7 @@ root.addEventListener('keydown',ev=>{
 root.addEventListener('change',e=>tlGuardAction(()=>{const t=e.target;if(t.id==='backupFile'){const f=t.files?.[0];if(f)loadBackup(f);t.value='';return}onChange(t);if(t instanceof HTMLSelectElement&&tlPointerUse)[0,120,400].forEach(ms=>setTimeout(()=>{const ae=document.activeElement;if(ae instanceof HTMLSelectElement)ae.blur();},ms));}));
 root.addEventListener('input',e=>tlGuardAction(()=>onInput(e.target)));
 // Weights always show at least one decimal ("78" -> "78,0"), also straight after typing, not only after the next render.
-function tlNormalizeWeightInput(e){const t=e.target;if(!(t instanceof HTMLInputElement)||!['load','bodyweight'].includes(t.dataset.input))return;const raw=t.value.trim();if(raw===''||!/^\d+(?:[.,]\d+)?$/.test(raw))return;const shown=tlMassFromStorage(tlMassToStorage(raw));if(shown&&shown!==t.value)t.value=shown;}
+function tlNormalizeWeightInput(e){const t=e.target;if(!(t instanceof HTMLInputElement)||!t.dataset.input==='load')return;const raw=t.value.trim();if(raw===''||!/^\d+(?:[.,]\d+)?$/.test(raw))return;const shown=tlMassFromStorage(tlMassToStorage(raw));if(shown&&shown!==t.value)t.value=shown;}
 root.addEventListener('focusout',tlNormalizeWeightInput);
 root.addEventListener('change',tlNormalizeWeightInput);
 document.documentElement.dataset.tlAppearance=tlSettings.appearance;render();
