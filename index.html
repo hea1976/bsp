@@ -1539,7 +1539,7 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:var(--space-1)}
 .tlt-note{margin-top:var(--space-2)}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.49'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.50'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3974,7 +3974,7 @@ function tlTrendBodyMarkup(records){
  const sub=view==='sessions'?(goal?(en?`Dashed line = your weekly goal (${goal}).`:`Streckad linje = ditt veckomål (${goal}).`):(en?'Completed workouts per week.':'Genomförda pass per vecka.')):(en?'Completed work sets; one-sided sets count as one.':'Genomförda arbetsset, ensidiga set räknas som ett.');
  const legend=view==='chains'?`<div class="tlt-legend">${TL_MOVEMENT_CHAINS.map(c=>`<span><i style="background:var(--ch-${c})"></i>${esc(CHAIN_NAMES[c])}</span>`).join('')}</div>`:'';
  const rows=weeks.map(w=>`<tr><th scope="row">${lab(w)}</th><td>${w.pass}</td>${TL_MOVEMENT_CHAINS.map(c=>`<td>${w.sets[c].sets}</td>`).join('')}</tr>`).join('');
- const table=`<table class="sr-only"><caption>${en?'Weekly workouts and sets per chain':'Pass och set per kedja och vecka'}</caption><thead><tr><th>${en?'Week from':'Vecka från'}</th><th>${en?'Workouts':'Pass'}</th>${TL_MOVEMENT_CHAINS.map(c=>`<th>${esc(CHAIN_NAMES[c])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+ const table=`<div class="sr-only"><table><caption>${en?'Weekly workouts and sets per chain':'Pass och set per kedja och vecka'}</caption><thead><tr><th>${en?'Week from':'Vecka från'}</th><th>${en?'Workouts':'Pass'}</th>${TL_MOVEMENT_CHAINS.map(c=>`<th>${esc(CHAIN_NAMES[c])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
  return `<div class="tlmu-switch tlt-switch" role="group" aria-label="${en?'Trend view':'Trendvy'}"><button type="button" data-act="historyTrendView" data-view="sessions" aria-pressed="${view==='sessions'}">${en?'Workouts':'Pass'}</button><button type="button" data-act="historyTrendView" data-view="chains" aria-pressed="${view==='chains'}">${en?'Chains':'Kedjor'}</button></div><h3 class="tlt-title">${title}</h3><p class="tlm-subtitle">${sub}</p>${tlTrendChartMarkup(weeks,view,en)}${legend}${running?`<p class="tlm-subtitle tlt-note">${en?'The current week is counted so far.':'Aktuell vecka räknas hittills.'}</p>`:''}${table}`;
 }
 function tlTrendsMarkup(records){
