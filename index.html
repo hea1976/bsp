@@ -1533,13 +1533,14 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-tick{fill:var(--muted);font-size:10px}
 .tlt-val{fill:var(--ink);font-size:10px;font-weight:700;text-anchor:middle}
 .tlt-pass{fill:var(--lime)}
+.tlt-seg{stroke:var(--pane);stroke-width:1.2}
 .tlt-goal{stroke:var(--goal);stroke-width:1.5;stroke-dasharray:4 4}
 .tlt-goal-text{fill:var(--goal)}
 .tlt-legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-top:var(--space-3);font-size:12px;color:var(--ink)}
 .tlt-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:var(--space-1)}
 .tlt-note{margin-top:var(--space-2)}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.51'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.52'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3957,8 +3958,8 @@ function tlTrendChartMarkup(weeks,view,en){
    if(total>0){const top=y(total);o+=`<path class="tlt-pass" d="M${f(x)},${f(y(0))} V${f(top+4)} Q${f(x)},${f(top)} ${f(x+4)},${f(top)} H${f(x+bwid-4)} Q${f(x+bwid)},${f(top)} ${f(x+bwid)},${f(top+4)} V${f(y(0))} Z"><title>${lab(w)}: ${total}</title></path>`;}
   }else{
    let acc=0;const segs=chainOf(w).filter(([,v])=>v>0);
-   segs.forEach(([c,v],j)=>{const y0=y(acc),y1=y(acc+v);acc+=v;const last=j===segs.length-1,h=Math.max(y0-y1-(last?0:1),1);
-    o+=last?`<path style="fill:var(--ch-${c})" d="M${f(x)},${f(y1+h)} V${f(y1+4)} Q${f(x)},${f(y1)} ${f(x+4)},${f(y1)} H${f(x+bwid-4)} Q${f(x+bwid)},${f(y1)} ${f(x+bwid)},${f(y1+4)} V${f(y1+h)} Z"><title>${esc(CHAIN_NAMES[c])} ${v}</title></path>`:`<rect style="fill:var(--ch-${c})" x="${f(x)}" y="${f(y1)}" width="${f(bwid)}" height="${f(h)}"><title>${esc(CHAIN_NAMES[c])} ${v}</title></rect>`;});
+   segs.forEach(([c,v],j)=>{const y0=y(acc),y1=y(acc+v);acc+=v;const last=j===segs.length-1,h=Math.max(y0-y1,1);
+    o+=last?`<path class="tlt-seg" style="fill:var(--ch-${c})" d="M${f(x)},${f(y1+h)} V${f(y1+4)} Q${f(x)},${f(y1)} ${f(x+4)},${f(y1)} H${f(x+bwid-4)} Q${f(x+bwid)},${f(y1)} ${f(x+bwid)},${f(y1+4)} V${f(y1+h)} Z"><title>${esc(CHAIN_NAMES[c])} ${v}</title></path>`:`<rect class="tlt-seg" style="fill:var(--ch-${c})" x="${f(x)}" y="${f(y1)}" width="${f(bwid)}" height="${f(h)}"><title>${esc(CHAIN_NAMES[c])} ${v}</title></rect>`;});
   }
   if(total>0)o+=`<text class="tlt-val" x="${f(x+bwid/2)}" y="${f(y(total)-4)}">${total}</text>`;
   if(i%step===0||i===n-1)o+=`<text class="tlt-tick" x="${f(x+bwid/2)}" y="${H-6}" text-anchor="middle">${lab(w)}</text>`;
