@@ -1539,8 +1539,25 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-top:var(--space-3);font-size:12px;color:var(--ink)}
 .tlt-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:var(--space-1)}
 .tlt-note{margin-top:var(--space-2)}
+.tlt-col{transition:opacity .15s}
+.tlt-dim{opacity:.4}
+.tlt-hit{fill:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tlt-ring{fill:none;stroke:var(--lime);stroke-width:1.2;pointer-events:none}
+.tlt-sel-label{fill:var(--ink);font-weight:700}
+.tlt-info{margin-top:var(--space-3);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:var(--space-3) var(--space-4)}
+.tlt-info-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
+.tlt-info-head strong{font-size:16px;color:var(--ink)}
+.tlt-close{background:none;border:0;padding:var(--space-1) 0;font:inherit;font-size:14px;color:var(--muted)}
+.tlt-info-sub{font-size:14px;color:var(--muted);margin:var(--space-1) 0 var(--space-2)}
+.tlt-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2) var(--space-4)}
+.tlt-info-grid>div{display:flex;align-items:center;gap:var(--space-2);font-size:14px;color:var(--ink)}
+.tlt-info-grid i{width:10px;height:10px;border-radius:3px;flex:none}
+.tlt-info-grid span{flex:1}
+.tlt-info-grid b{font-size:16px}
+.tlt-zero{opacity:.55}
+.tlt-info-days{font-size:14px;color:var(--ink);line-height:1.4}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.53'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.54'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3929,7 +3946,7 @@ function tlMovementDetailMarkup(chain,stats){
 }
 function tlAnalysisRecords(records){return historyDay?records.filter(s=>localDay(tlSessionDate(s))===historyDay):records;}
 // Trends under Träningsanalys: weekly workouts and sets per chain, built from the same filtered records as the chain map.
-let tlTrendView='sessions',tlTrendRecords=[];
+let tlTrendView='sessions',tlTrendRecords=[],tlTrendPick=null,tlTrendSig='';
 // Week start follows Region like the rest of the app: Sunday for US, otherwise Monday.
 function tlWeekStart(d){const x=new Date(d),back=(x.getDay()-(tlSettings.region==='US'?0:1)+7)%7;return new Date(x.getFullYear(),x.getMonth(),x.getDate()-back);}
 function tlTrendWeeks(records){
@@ -3939,7 +3956,7 @@ function tlTrendWeeks(records){
  for(const r of records){const d=new Date(tlSessionDate(r));if(Number.isNaN(+d))continue;const m=mon(d),k=key(m);if(!by.has(k))by.set(k,{start:m,list:[]});by.get(k).list.push(r);}
  if(!by.size)return [];
  const starts=[...by.values()].map(v=>+v.start),first=new Date(Math.min(...starts)),last=new Date(Math.max(...starts)),weeks=[];
- for(let d=first;+d<=+last;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)){const g=by.get(key(d)),list=g?g.list:[];weeks.push({start:d,pass:list.length,sets:tlMovementStats(list)});}
+ for(let d=first;+d<=+last;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)){const g=by.get(key(d)),list=g?g.list:[];weeks.push({start:d,pass:list.length,list,sets:tlMovementStats(list)});}
  return weeks.slice(-16);
 }
 function tlTrendScale(max){const steps=[1,2,4,5,8,10,16,20,25,40,50,100];const step=steps.find(x=>Math.ceil(Math.max(max,1)/x)<=4)||100,top=Math.max(step,Math.ceil(max/step)*step),ticks=[];for(let v=0;v<=top;v+=step)ticks.push(v);return {top,ticks};}
@@ -3953,7 +3970,8 @@ function tlTrendChartMarkup(weeks,view,en){
  let o=`<svg class="tlt-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">`;
  for(const t of sc.ticks)o+=`<line class="tlt-grid${t===0?' tlt-base':''}" x1="${pl}" x2="${W-pr}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="tlt-tick" x="${pl-6}" y="${f(y(t)+4)}" text-anchor="end">${t}</text>`;
  weeks.forEach((w,i)=>{
-  const x=pl+i*bw+bw*.2,bwid=bw*.6,total=totals[i];
+  const x=pl+i*bw+bw*.2,bwid=bw*.6,total=totals[i],sel=tlTrendPick!==null&&tlTrendPick===+w.start;
+  o+=`<g class="tlt-col${tlTrendPick!==null&&!sel?' tlt-dim':''}">`;
   if(view==='sessions'){
    if(total>0){const top=y(total);o+=`<path class="tlt-pass" d="M${f(x)},${f(y(0))} V${f(top+4)} Q${f(x)},${f(top)} ${f(x+4)},${f(top)} H${f(x+bwid-4)} Q${f(x+bwid)},${f(top)} ${f(x+bwid)},${f(top+4)} V${f(y(0))} Z"><title>${lab(w)}: ${total}</title></path>`;}
   }else{
@@ -3962,10 +3980,30 @@ function tlTrendChartMarkup(weeks,view,en){
     o+=last?`<path class="tlt-seg" style="fill:var(--ch-${c})" d="M${f(x)},${f(y1+h)} V${f(y1+4)} Q${f(x)},${f(y1)} ${f(x+4)},${f(y1)} H${f(x+bwid-4)} Q${f(x+bwid)},${f(y1)} ${f(x+bwid)},${f(y1+4)} V${f(y1+h)} Z"><title>${esc(CHAIN_NAMES[c])} ${v}</title></path>`:`<rect class="tlt-seg" style="fill:var(--ch-${c})" x="${f(x)}" y="${f(y1)}" width="${f(bwid)}" height="${f(h)}"><title>${esc(CHAIN_NAMES[c])} ${v}</title></rect>`;});
   }
   if(total>0)o+=`<text class="tlt-val" x="${f(x+bwid/2)}" y="${f(y(total)-4)}">${total}</text>`;
-  if(i%step===0||i===n-1)o+=`<text class="tlt-tick" x="${f(x+bwid/2)}" y="${H-6}" text-anchor="middle">${lab(w)}</text>`;
+  o+='</g>';
+  if(i%step===0||i===n-1)o+=`<text class="tlt-tick${sel?' tlt-sel-label':''}" x="${f(x+bwid/2)}" y="${H-6}" text-anchor="middle">${lab(w)}</text>`;
+  if(sel)o+=`<rect class="tlt-ring" x="${f(x-3)}" y="${f(y(total)-17)}" width="${f(bwid+6)}" height="${f(y(0)-y(total)+20)}" rx="6"/>`;
+  o+=`<rect class="tlt-hit" data-act="historyTrendPick" data-week="${+w.start}" x="${f(pl+i*bw)}" y="0" width="${f(bw)}" height="${H}"/>`;
  });
  if(view==='sessions'&&goal)o+=`<line class="tlt-goal" x1="${pl}" x2="${W-pr}" y1="${f(y(goal))}" y2="${f(y(goal))}"/><text class="tlt-tick tlt-goal-text" x="${pl+2}" y="${f(y(goal)-4)}">${en?'Goal':'Mål'} ${goal}</text>`;
  return o+'</svg>';
+}
+function tlTrendInfoMarkup(weeks,view,en,lang){
+ const w=weeks.find(x=>tlTrendPick!==null&&+x.start===tlTrendPick);if(!w)return '';
+ const end=new Date(w.start.getFullYear(),w.start.getMonth(),w.start.getDate()+6),fmt=d=>d.toLocaleDateString(lang,{day:'numeric',month:'short'}).replace(/\.$/,'');
+ const range=`${fmt(w.start)}–${fmt(end)}`,goal=Number(tlSettings.weeklyGoal)||0,close=`<button type="button" class="tlt-close" data-act="historyTrendPick" data-week="">${en?'Close':'Stäng'} ✕</button>`;
+ const totalSets=TL_MOVEMENT_CHAINS.reduce((a,c)=>a+w.sets[c].sets,0);
+ let sub,bodyHtml;
+ if(view==='chains'){
+  sub=en?`${w.pass} workout${w.pass===1?'':'s'} · ${totalSets} sets`:`${w.pass} pass · ${totalSets} set`;
+  bodyHtml=`<div class="tlt-info-grid">${TL_MOVEMENT_CHAINS.map(c=>`<div class="${w.sets[c].sets?'':'tlt-zero'}"><i style="background:var(--ch-${c})"></i><span>${esc(CHAIN_NAMES[c])}</span><b>${w.sets[c].sets}</b></div>`).join('')}</div>`;
+ }else{
+  const goalText=goal?(w.pass>=goal?(en?` · goal ${goal} reached`:` · mål ${goal} uppnått`):(en?` · goal ${goal} (${w.pass} of ${goal})`:` · mål ${goal} (${w.pass} av ${goal})`)):'';
+  sub=(en?`${w.pass} workout${w.pass===1?'':'s'}`:`${w.pass} pass`)+goalText;
+  const days=w.list.map(r=>new Date(tlSessionDate(r))).sort((a,b)=>a-b).map(d=>{const t=d.toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'numeric'}).replace(/\.$/,'');return t.charAt(0).toUpperCase()+t.slice(1);});
+  bodyHtml=days.length?`<div class="tlt-info-days">${days.map(esc).join(' · ')}</div>`:'';
+ }
+ return `<div class="tlt-info" role="status"><div class="tlt-info-head"><strong>${esc(range)}</strong>${close}</div><div class="tlt-info-sub">${esc(sub)}</div>${bodyHtml}</div>`;
 }
 function tlTrendBodyMarkup(records){
  const en=tlSettings.language==='en',weeks=tlTrendWeeks(records);
@@ -3975,17 +4013,28 @@ function tlTrendBodyMarkup(records){
  const now=new Date(),thisWeek=tlWeekStart(now),running=+weeks[weeks.length-1].start===+thisWeek;
  const title=view==='sessions'?(en?'Workouts per week':'Pass per vecka'):(en?'Sets per chain and week':'Set per kedja och vecka');
  const sub=view==='sessions'?(goal?(en?`Dashed line = your weekly goal (${goal}).`:`Streckad linje = ditt veckomål (${goal}).`):(en?'Completed workouts per week.':'Genomförda pass per vecka.')):(en?'Completed work sets; one-sided sets count as one.':'Genomförda arbetsset, ensidiga set räknas som ett.');
+ const hint=en?' Tap a bar for details.':' Tryck på en stapel för detaljer.';
  const legend=view==='chains'?`<div class="tlt-legend">${TL_MOVEMENT_CHAINS.map(c=>`<span><i style="background:var(--ch-${c})"></i>${esc(CHAIN_NAMES[c])}</span>`).join('')}</div>`:'';
  const rows=weeks.map(w=>`<tr><th scope="row">${lab(w)}</th><td>${w.pass}</td>${TL_MOVEMENT_CHAINS.map(c=>`<td>${w.sets[c].sets}</td>`).join('')}</tr>`).join('');
  const table=`<div class="sr-only"><table><caption>${en?'Weekly workouts and sets per chain':'Pass och set per kedja och vecka'}</caption><thead><tr><th>${en?'Week from':'Vecka från'}</th><th>${en?'Workouts':'Pass'}</th>${TL_MOVEMENT_CHAINS.map(c=>`<th>${esc(CHAIN_NAMES[c])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
- return `<div class="tlmu-switch tlt-switch" role="group" aria-label="${en?'Trend view':'Trendvy'}"><button type="button" data-act="historyTrendView" data-view="sessions" aria-pressed="${view==='sessions'}">${en?'Workouts':'Pass'}</button><button type="button" data-act="historyTrendView" data-view="chains" aria-pressed="${view==='chains'}">${en?'Chains':'Kedjor'}</button></div><h3 class="tlt-title">${title}</h3><p class="tlm-subtitle">${sub}</p>${tlTrendChartMarkup(weeks,view,en)}${legend}${running?`<p class="tlm-subtitle tlt-note">${en?'The current week is counted so far.':'Aktuell vecka räknas hittills.'}</p>`:''}${table}`;
+ return `<div class="tlmu-switch tlt-switch" role="group" aria-label="${en?'Trend view':'Trendvy'}"><button type="button" data-act="historyTrendView" data-view="sessions" aria-pressed="${view==='sessions'}">${en?'Workouts':'Pass'}</button><button type="button" data-act="historyTrendView" data-view="chains" aria-pressed="${view==='chains'}">${en?'Chains':'Kedjor'}</button></div><h3 class="tlt-title">${title}</h3><p class="tlm-subtitle">${sub}${hint}</p>${tlTrendChartMarkup(weeks,view,en)}${legend}${tlTrendInfoMarkup(weeks,view,en,lang)}${running?`<p class="tlm-subtitle tlt-note">${en?'The current week is counted so far.':'Aktuell vecka räknas hittills.'}</p>`:''}${table}`;
 }
 function tlTrendsMarkup(records){
  if(historyDay)return '';
  tlTrendRecords=records;
+ {const sig=records.map(r=>r.id).join('|');if(sig!==tlTrendSig){tlTrendSig=sig;tlTrendPick=null;}}
  const body=tlTrendBodyMarkup(records);if(!body)return '';
  const en=tlSettings.language==='en';
  return `<details class="tlm-panel tlt-panel" ${uxAttr('history-trends',false)}><summary><span class="bs-map-summary-lines"><span>${en?'Trends':'Trender'}</span></span></summary><div class="tlm-inner"><p class="tlm-subtitle">${en?`Follows the selected date filter. Weeks run ${tlSettings.region==='US'?'Sunday to Saturday':'Monday to Sunday'}.`:`Följer valt datumfilter. Veckor räknas ${tlSettings.region==='US'?'söndag–lördag':'måndag–söndag'}.`}</p><div class="tlt-body">${body}</div></div></details>`;
+}
+function tlTrendRefresh(){
+ const host=document.querySelector('.tlt-body');if(!host){render();return;}
+ host.innerHTML=tlTrendBodyMarkup(tlTrendRecords);tlLocalizeMarkup(host);
+}
+function tlTrendPickWeek(value){
+ const v=value?Number(value):null;
+ tlTrendPick=(v===null||v===tlTrendPick)?null:v;
+ tlTrendRefresh();
 }
 function tlTrendChange(view){
  if(!['sessions','chains'].includes(view)||view===tlTrendView)return;
@@ -5409,7 +5458,7 @@ function tlSyncFavicon(){
 // Pågående utkast skapade före en regeländring får rätt sidindelning för sin variant (påverkar aldrig sparade pass).
 function tlSyncDraftSides(){const a=d();if(!a||!Array.isArray(a.entries))return;for(const e of a.entries){if(!e||!FAM[e.fid])continue;const want=tlSided(e.fid,e.variant);if(!!e.sides!==want){e.sides=want;}}}
 // Info and help panels close when the tab changes; panels belonging to the workout (workout-*, bs-set/load/freeze, help:<entry>) keep their state.
-function tlCloseInfoPanels(){for(const k of [...uxDisclosure.keys()])if(/^(home-info|plan:|history-|help:(catalog|chaintable|datacheck))/.test(k))uxDisclosure.delete(k);tlMovementSelected='all';tlMuscleView='front';tlTrendView='sessions';}
+function tlCloseInfoPanels(){for(const k of [...uxDisclosure.keys()])if(/^(home-info|plan:|history-|help:(catalog|chaintable|datacheck))/.test(k))uxDisclosure.delete(k);tlMovementSelected='all';tlMuscleView='front';tlTrendView='sessions';tlTrendPick=null;}
 let tlLastTab=null;
 function render(){tlSyncDraftSides();if(tab!==tlLastTab){tlLastTab=tab;tlCloseInfoPanels();try{window.scrollTo(0,0);}catch(_){}}document.documentElement.dataset.tlAppearance=tlSettings.appearance;tlSyncFavicon();if(tlRecoveryState)return tlRecoveryView();if(activeStopwatch&&(!d()||d().phase!=='active'))stopStopwatch();if(tab==='settings')return tlSettingsPage();if(tab==='home')return home();if(tab==='plans')return plans();if(tab==='catalog')return catalog();if(tab==='method')return method();if(tab==='workout')return workout();if(tab==='builder')return tlBuilderView();if(tab==='historyEdit')return historyEditView();if(tab==='history')return historyScreen();tab='home';home()}
 function entryById(eid){return (tab==='historyEdit'?ed():d())?.entries.find(e=>e.id===eid)}
@@ -5702,6 +5751,7 @@ function clickAct(t){let a=t.dataset.act;const eid=t.dataset.eid;if(!a)return;
  if(a==='historyMapSelect')return tlMovementSelect(t.dataset.chain);
  if(a==='historyMuscleView')return tlMuscleChange('view',t.dataset.view);
  if(a==='historyTrendView')return tlTrendChange(t.dataset.view);
+ if(a==='historyTrendPick')return tlTrendPickWeek(t.dataset.week);
  if(a==='historyMuscleModel')return tlMuscleChange('model',t.dataset.model);
  if(a==='addLevel3Tip'){
   const draft=d(),fid=t.dataset.fid;
