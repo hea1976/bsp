@@ -1549,15 +1549,25 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-info-head strong{font-size:16px;color:var(--ink)}
 .tlt-close{background:none;border:0;padding:var(--space-1) 0;font:inherit;font-size:14px;color:var(--muted)}
 .tlt-info-sub{font-size:14px;color:var(--muted);margin:var(--space-1) 0 var(--space-2)}
-.tlt-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2) var(--space-4)}
-.tlt-info-grid>div{display:flex;align-items:center;gap:var(--space-2);font-size:14px;color:var(--ink)}
-.tlt-info-grid i{width:10px;height:10px;border-radius:3px;flex:none}
-.tlt-info-grid span{flex:1}
-.tlt-info-grid b{font-size:16px}
+.tlt-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.tlt-info-col{display:grid;gap:var(--space-2);align-content:start}
+.tlt-info-col>div{display:flex;align-items:center;gap:var(--space-2);font-size:14px;color:var(--ink)}
+.tlt-info-col i{width:10px;height:10px;border-radius:3px;flex:none}
+.tlt-info-col span{flex:1}
+.tlt-info-col b{font-size:16px}
 .tlt-zero{opacity:.55}
-.tlt-info-days{font-size:14px;color:var(--ink);line-height:1.4}
+
+.tlt-pass-list{display:grid;gap:var(--space-2)}
+.tlt-pass-row{display:grid;grid-template-columns:112px 1fr auto;align-items:center;font-size:14px;color:var(--ink)}
+.tlt-pd{display:grid;grid-template-columns:44px 22px 12px 1fr;align-items:baseline;font-variant-numeric:tabular-nums}
+.tlt-dn{text-align:right}
+.tlt-sl{text-align:center;color:var(--muted)}
+.tlt-pc{display:flex;align-items:center;gap:var(--space-2)}
+.tlt-pc i{width:10px;height:10px;border-radius:3px;flex:none}
+.tlt-pc i.tlt-nodot{background:transparent}
+.tlt-pass-row b{font-size:16px}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.54'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.55'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3996,12 +4006,18 @@ function tlTrendInfoMarkup(weeks,view,en,lang){
  let sub,bodyHtml;
  if(view==='chains'){
   sub=en?`${w.pass} workout${w.pass===1?'':'s'} · ${totalSets} sets`:`${w.pass} pass · ${totalSets} set`;
-  bodyHtml=`<div class="tlt-info-grid">${TL_MOVEMENT_CHAINS.map(c=>`<div class="${w.sets[c].sets?'':'tlt-zero'}"><i style="background:var(--ch-${c})"></i><span>${esc(CHAIN_NAMES[c])}</span><b>${w.sets[c].sets}</b></div>`).join('')}</div>`;
+  const col=cs=>`<div class="tlt-info-col">${cs.map(c=>`<div class="${w.sets[c].sets?'':'tlt-zero'}"><i style="background:var(--ch-${c})"></i><span>${esc(CHAIN_NAMES[c])}</span><b>${w.sets[c].sets}</b></div>`).join('')}</div>`;
+  // Main chains in the left column, support chains in the right (reading order matches the legend).
+  bodyHtml=`<div class="tlt-info-grid">${col(['push','pull','squat'])}${col(['flexion','extension','lateral'])}</div>`;
  }else{
   const goalText=goal?(w.pass>=goal?(en?` · goal ${goal} reached`:` · mål ${goal} uppnått`):(en?` · goal ${goal} (${w.pass} of ${goal})`:` · mål ${goal} (${w.pass} av ${goal})`)):'';
   sub=(en?`${w.pass} workout${w.pass===1?'':'s'}`:`${w.pass} pass`)+goalText;
-  const days=w.list.map(r=>new Date(tlSessionDate(r))).sort((a,b)=>a-b).map(d=>{const t=d.toLocaleDateString(lang,{weekday:'short',day:'numeric',month:'numeric'}).replace(/\.$/,'');return t.charAt(0).toUpperCase()+t.slice(1);});
-  bodyHtml=days.length?`<div class="tlt-info-days">${days.map(esc).join(' · ')}</div>`:'';
+  const rows=w.list.map(r=>({d:new Date(tlSessionDate(r)),r})).sort((a,b)=>a.d-b.d).map(({d,r})=>{
+   const parts=new Intl.DateTimeFormat(lang,{weekday:'short',day:'numeric',month:'numeric'}).formatToParts(d),wd=(parts.find(x=>x.type==='weekday')?.value||'').replace(/\.$/,''),nums=parts.filter(x=>x.type==='day'||x.type==='month').map(x=>x.value);
+   const slot=r.slot,chain=TL_MOVEMENT_CHAINS.includes(slot)?slot:(slot==='pushfull'?'push':slot==='pullfull'?'pull':null),name=r.customName||SLOT_NAME[slot]||slot||'';
+   const st=tlMovementStats([r]),n=TL_MOVEMENT_CHAINS.reduce((a,c)=>a+st[c].sets,0);
+   return `<div class="tlt-pass-row"><span class="tlt-pd"><span class="tlt-wd">${esc(wd.charAt(0).toUpperCase()+wd.slice(1))}</span><span class="tlt-dn">${nums[0]}</span><span class="tlt-sl">/</span><span class="tlt-mn">${nums[1]}</span></span><span class="tlt-pc">${chain?`<i style="background:var(--ch-${chain})"></i>`:'<i class="tlt-nodot"></i>'}${esc(name)}</span><b>${n} ${en?(n===1?'set':'sets'):'set'}</b></div>`;});
+  bodyHtml=rows.length?`<div class="tlt-pass-list">${rows.join('')}</div>`:'';
  }
  return `<div class="tlt-info" role="status"><div class="tlt-info-head"><strong>${esc(range)}</strong>${close}</div><div class="tlt-info-sub">${esc(sub)}</div>${bodyHtml}</div>`;
 }
