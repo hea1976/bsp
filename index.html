@@ -1539,7 +1539,7 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:var(--space-1)}
 .tlt-note{margin-top:var(--space-2)}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.50'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.51'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3929,8 +3929,10 @@ function tlMovementDetailMarkup(chain,stats){
 function tlAnalysisRecords(records){return historyDay?records.filter(s=>localDay(tlSessionDate(s))===historyDay):records;}
 // Trends under Träningsanalys: weekly workouts and sets per chain, built from the same filtered records as the chain map.
 let tlTrendView='sessions',tlTrendRecords=[];
+// Week start follows Region like the rest of the app: Sunday for US, otherwise Monday.
+function tlWeekStart(d){const x=new Date(d),back=(x.getDay()-(tlSettings.region==='US'?0:1)+7)%7;return new Date(x.getFullYear(),x.getMonth(),x.getDate()-back);}
 function tlTrendWeeks(records){
- const pad=n=>String(n).padStart(2,'0'),mon=d=>{const x=new Date(d);return new Date(x.getFullYear(),x.getMonth(),x.getDate()-((x.getDay()+6)%7));};
+ const pad=n=>String(n).padStart(2,'0'),mon=tlWeekStart;
  const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
  const by=new Map();
  for(const r of records){const d=new Date(tlSessionDate(r));if(Number.isNaN(+d))continue;const m=mon(d),k=key(m);if(!by.has(k))by.set(k,{start:m,list:[]});by.get(k).list.push(r);}
@@ -3969,7 +3971,7 @@ function tlTrendBodyMarkup(records){
  if(!weeks.length)return '';
  const view=tlTrendView,goal=Number(tlSettings.weeklyGoal)||0,lang=en?(tlSettings.region==='US'?'en-US':'en-GB'):'sv-SE';
  const lab=w=>w.start.toLocaleDateString(lang,{day:'numeric',month:'numeric'});
- const now=new Date(),thisWeek=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)),running=+weeks[weeks.length-1].start===+thisWeek;
+ const now=new Date(),thisWeek=tlWeekStart(now),running=+weeks[weeks.length-1].start===+thisWeek;
  const title=view==='sessions'?(en?'Workouts per week':'Pass per vecka'):(en?'Sets per chain and week':'Set per kedja och vecka');
  const sub=view==='sessions'?(goal?(en?`Dashed line = your weekly goal (${goal}).`:`Streckad linje = ditt veckomål (${goal}).`):(en?'Completed workouts per week.':'Genomförda pass per vecka.')):(en?'Completed work sets; one-sided sets count as one.':'Genomförda arbetsset, ensidiga set räknas som ett.');
  const legend=view==='chains'?`<div class="tlt-legend">${TL_MOVEMENT_CHAINS.map(c=>`<span><i style="background:var(--ch-${c})"></i>${esc(CHAIN_NAMES[c])}</span>`).join('')}</div>`:'';
@@ -3982,7 +3984,7 @@ function tlTrendsMarkup(records){
  tlTrendRecords=records;
  const body=tlTrendBodyMarkup(records);if(!body)return '';
  const en=tlSettings.language==='en';
- return `<details class="tlm-panel tlt-panel" ${uxAttr('history-trends',false)}><summary><span class="bs-map-summary-lines"><span>${en?'Trends':'Trender'}</span></span></summary><div class="tlm-inner"><p class="tlm-subtitle">${en?'Follows the selected date filter. Weeks run Monday to Sunday.':'Följer valt datumfilter. Veckor räknas måndag–söndag.'}</p><div class="tlt-body">${body}</div></div></details>`;
+ return `<details class="tlm-panel tlt-panel" ${uxAttr('history-trends',false)}><summary><span class="bs-map-summary-lines"><span>${en?'Trends':'Trender'}</span></span></summary><div class="tlm-inner"><p class="tlm-subtitle">${en?`Follows the selected date filter. Weeks run ${tlSettings.region==='US'?'Sunday to Saturday':'Monday to Sunday'}.`:`Följer valt datumfilter. Veckor räknas ${tlSettings.region==='US'?'söndag–lördag':'måndag–söndag'}.`}</p><div class="tlt-body">${body}</div></div></details>`;
 }
 function tlTrendChange(view){
  if(!['sessions','chains'].includes(view)||view===tlTrendView)return;
