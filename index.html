@@ -1549,7 +1549,7 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-info-head strong{font-size:16px;color:var(--ink)}
 .tlt-close{background:none;border:0;padding:var(--space-1) 0;font:inherit;font-size:14px;color:var(--muted)}
 .tlt-info-sub{font-size:14px;color:var(--muted);margin:var(--space-1) 0 var(--space-2)}
-.tlt-info-grid{display:grid;grid-template-columns:max-content max-content;justify-content:start;column-gap:32px}
+.tlt-info-grid{display:grid;grid-template-columns:max-content max-content;justify-content:space-between;column-gap:32px}
 .tlt-info-col{display:grid;gap:var(--space-2);align-content:start}
 .tlt-info-col>div{display:grid;grid-template-columns:10px 76px 20px;align-items:center;gap:var(--space-2);font-size:14px;color:var(--ink)}
 .tlt-info-col i{width:10px;height:10px;border-radius:3px;flex:none}
@@ -1567,7 +1567,7 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-pc i.tlt-nodot{background:transparent}
 .tlt-pass-row b{font-size:16px}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.56'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.57'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
