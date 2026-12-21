@@ -1540,7 +1540,7 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:var(--space-1)}
 .tlt-note{margin-top:var(--space-2)}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.52'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.53'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3949,7 +3949,7 @@ function tlTrendChartMarkup(weeks,view,en){
  const chainOf=w=>TL_MOVEMENT_CHAINS.map(c=>[c,w.sets[c].sets]);
  const totals=weeks.map(w=>view==='sessions'?w.pass:chainOf(w).reduce((a,[,v])=>a+v,0));
  const sc=tlTrendScale(Math.max(...totals,view==='sessions'?goal:0)),y=v=>pt+(H-pt-pb)*(1-v/sc.top),f=v=>Math.round(v*10)/10;
- const step=n<=9?2:Math.ceil(n/6);
+ const step=n<=9?1:2;
  let o=`<svg class="tlt-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">`;
  for(const t of sc.ticks)o+=`<line class="tlt-grid${t===0?' tlt-base':''}" x1="${pl}" x2="${W-pr}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="tlt-tick" x="${pl-6}" y="${f(y(t)+4)}" text-anchor="end">${t}</text>`;
  weeks.forEach((w,i)=>{
