@@ -1567,7 +1567,7 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tlt-pc i.tlt-nodot{background:transparent}
 .tlt-pass-row b{font-size:16px}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.16.58'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.16.59'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
