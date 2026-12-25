@@ -1,7 +1,7 @@
 {
- "name": "Beautiful Strength",
- "short_name": "BS",
- "description": "Training log for Beautiful Strength",
+ "name": "Beautiful Strength Program",
+ "short_name": "BSP",
+ "description": "Training log for the Beautiful Strength Program",
  "lang": "en",
  "start_url": "./",
  "scope": "./",
