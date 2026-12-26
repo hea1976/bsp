@@ -1620,9 +1620,14 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .bs-set-opt-line .bs-set-options{display:grid;gap:8px}
 
 .bs-version-line{opacity:.75;margin-top:8px}
+
+.bs-exercise-compact.bs-ex-done:not([open])>.ex-head{padding-top:12px;padding-bottom:12px;min-height:0;align-items:center}
+.bs-exercise-compact.bs-ex-done:not([open])>.ex-head .grow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0}
+.bs-exercise-compact.bs-ex-done:not([open])>.ex-head .bs-selected-tap{display:none}
+.bs-exercise-compact.bs-ex-done:not([open])>.ex-head .ex-name,.bs-exercise-compact.bs-ex-done:not([open])>.ex-head .bs-exercise-progress{margin:0}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.4'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.6'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3525,6 +3530,7 @@ function bsHistoryVariationName(e,hit){
 function previousPerformance(e){
  const en=tlSettings.language==='en';
  const hit=bsHistoryFind(e);
+ if(!hit&&e.fid!==TL_PULL_FID)return '';
  if(!hit)return `<div class="ux-prior ux-prior-empty" aria-label="${en?'Previous workout':'Tidigare pass'}"><span>${e.fid===TL_PULL_FID?(en?'No previous result for this equipment and grip.':'Inget tidigare resultat för detta redskap och grepp.'):(en?'No previous result recorded for this exercise.':'Inget tidigare resultat registrerat för den här övningen.')}</span></div>`;
  const {s,x,differences}=hit;
  const variant=bsHistoryVariationName(e,hit);
@@ -3554,6 +3560,8 @@ function previousPerformance(e){
  const hasFreeze=x.sets.some(z=>z.done&&workKeys.some(k=>sideRole(z,k)==='work'&&sideFreeze(z,k)));
  const loadKinds=new Set(x.sets.filter(z=>z.done).map(z=>String(Number(String(z.load??'').trim().replace(',','.')||0))));
  const showRows=hasFreeze||loadKinds.size>1;
+ // Rutan visas bara när den tillför något utöver fälten: annan variant än förra gången, Freeze eller varierande extra vikt.
+ if(!showRows&&!differences.length)return '';
  const diff=differences.length?`<span class="ux-prior-different">${esc(differences.join(' · '))}</span>`:'';
  const mods=x.fid==='BS-EX-002'?` · ${esc(diveModsText(x))}`:x.fid===TL_PULL_FID?esc(tlPullModSummary(x)):'';
  return `<section class="ux-prior" aria-label="${en?'Previous workout result':'Tidigare passresultat'}">
@@ -3719,6 +3727,7 @@ function tlExerciseSettingsSheet(){
    </div></div><div class="bs-sheet-bottom"><button type="button" class="btn primary full" data-act="closeExerciseSettings">${en?'Done':'Klart'}</button></div>
  </section></div>`;
 }
+function tlWorksetDone(e){const active=e.sets.filter(x=>requiredSides(e,x).some(k=>sideRole(x,k)==='work'));return active.length>0&&active.every(x=>x.done);}
 function tlWorksetBadge(e){
  const en=tlSettings.language==='en';
  const active=e.sets.filter(s=>requiredSides(e,s).some(k=>sideRole(s,k)==='work'));
@@ -3754,7 +3763,7 @@ function entryHTML(e,setup=false){
  const selectedLine=pullMissingProgression
   ? `<span class="tl-pull-progression-warning">Välj progression / variant</span>${tlPullChoice(e)?` · ${esc(tlPullLabels(e))}`:''} · ${shortUnit}`
   : `${esc(summary)} · ${shortUnit}`;
- return `<details class="card ux-exercise bs-exercise-compact${setBody?'':' bs-no-body'}${setup?' bs-setup-card':''}" data-entry="${e.id}" data-exercise-id="${e.id}"${CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''} ${openExerciseId===e.id?'open':''}>
+ return `<details class="card ux-exercise bs-exercise-compact${setBody?'':' bs-no-body'}${setup?' bs-setup-card':''}${tlWorksetDone(e)?' bs-ex-done':''}" data-entry="${e.id}" data-exercise-id="${e.id}"${CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''} ${openExerciseId===e.id?'open':''}>
  <summary class="ex-head"><div class="grow">${e.manual?'<span class="eyebrow">TILLÄGG</span>':''}<div class="ex-name">${esc(f.name)}</div><div class="ux-selected bs-selected-tap ${chosen?'':(pullMissingProgression?'':'missing')}">${selectedLine}</div><div class="bs-exercise-progress">${tlWorksetBadge(e)}</div>${tlElevationNote(e)?`<div class="bs-elevation-compact">${esc(tlElevationNote(e))}</div>`:''}${tlPrepPreviousPerformance(e)}</div></summary>
  <button type="button" class="bs-variant-row${chosen?'':' needs-choice'}" data-act="openExerciseSettings" data-eid="${e.id}" aria-label="${chosen?(en?'Settings for':'Inställningar för'):(en?'Choose variation for':'Välj variant för')} ${esc(f.name)}"><span class="bs-variant-text">${selectedLine}</span><span class="bs-variant-chev" aria-hidden="true">›</span></button>
  ${setBody?`<div class="ux-exercise-body bs-training-only bs-no-toolbar">${setBody}</div>`:''}
