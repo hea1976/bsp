@@ -1631,9 +1631,11 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .bs-plan-family .ux-plan-details>.btn.full{margin-top:12px}
 .bs-plan-family .ux-plan-details>.ux-subtle{margin-top:12px;margin-bottom:8px}
 .bs-flow-opt{display:grid;gap:4px}
+/* Compact exercise cards: text stays clear of the 44 px drag handle (right 11 px + 44 px + 12 px gap). */
+.ux-order-item:has(> .ux-drag-handle)>.bs-exercise-compact:not([open])>summary{padding-right:calc(48px + 16px)!important}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.13'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.15'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -1879,16 +1881,15 @@ const TL_DYNAMIC_TRANSLATIONS=[
 ];
 const TL_CUSTOM_I18N=Object.freeze({
  "App-läge · originalets PPS-pass":"App mode · original PPS workouts",
- "Rullande PPS":"Rolling PPS",
+ "Rullande Tension Chain Split":"Rolling Tension Chain Split",
  "Välj rullande PPS":"Choose rolling PPS",
  "Byt till PPS · 3 dagar/vecka":"Switch to PPS · 3 days/week",
  "Rullande · utan fasta dagar":"Rolling · no fixed days",
  "Följer i rullande läge":"Following in rolling mode",
- "Rullande PPS är aktivt":"Rolling PPS is active",
+ "Rullande läge är aktivt":"Rolling mode is active",
  "Träna när dagsformen passar, utan fasta veckodagar.":"Train whenever it suits you, with no fixed weekdays.",
  "Push → Pull → Squat → Push. Träna när dagsformen passar, utan fasta veckodagar. Nästa pass bestäms av det senast sparade PPS-passet.":"Push → Pull → Squat → Push. Train when you feel ready, with no fixed weekdays. The next workout follows your last saved PPS workout.",
  "Startförslag: Level 1 och 2 · två raka arbetsset per övning. Level 3 kan läggas till manuellt. Inga ändringar i Matts pass.":"Starting suggestion: Levels 1 and 2 · two straight working sets per exercise. Level 3 can be added manually. Matt's workouts are unchanged.",
- "Rullande PPS · utan fasta dagar":"Rolling PPS · no fixed days",
  "utan fasta dagar":"no fixed days",
 
  'Totalt · alla rörelsekedjor':'Total · all movement chains',
@@ -1957,7 +1958,7 @@ const TL_CUSTOM_I18N=Object.freeze({
  "Välj passtyp och de faktiska start- och sluttiderna. Passet läggs i historiken utan att flytta rotationen.":"Choose the workout type and the actual start and end times. The workout is added to history without moving the rotation.",
  "Eget pass ·":"Custom workout ·",
  "Schema valt. Inget slutfört schemapass ännu.":"Plan selected. No completed plan workout yet.",
- "PPS visas åter med originalets veckoförslag. Rotationen är oförändrad.":"PPS is shown again with the original weekly suggestion. The rotation is unchanged.",
+ "Rullande läge aktivt. Nästa pass hämtas från samma historik.":"Rolling mode active. The next workout is taken from the same history.", "Fast veckoupplägg visas åter. Rotationen är oförändrad.":"Fixed weekly plan is shown again. The rotation is unchanged.",
  "Tillbaka till Hem":"Back to Home",
  "Ta bort sista setet":"Remove last set",
  "Passet pausat. Träningstiden står stilla tills du återupptar.":"Workout paused. The training time stays stopped until you resume.",
@@ -3089,13 +3090,13 @@ function tlSetRollingPps(enabled){
  }
  tlSyncRotationFromHistory(model);
  save();tab='home';render();
- toast(enabled?'Rullande PPS aktivt. Nästa pass hämtas från samma PPS-historik.':'PPS visas åter med originalets veckoförslag. Rotationen är oförändrad.');
+ toast(enabled?'Rullande läge aktivt. Nästa pass hämtas från samma historik.':'Fast veckoupplägg visas åter. Rotationen är oförändrad.');
 }
 function tlPlanFrequencyLabel(planId=model.planId){
  return planId==='pps3'&&model.ppsRolling?'Rullande · utan fasta dagar':PLAN[planId]?.freq||'';
 }
 function tlPlanDisplayName(planId=model.planId){
- return planId==='pps3'&&model.ppsRolling?'Rullande PPS':planDisplayName(PLAN[planId]);
+ return planId==='pps3'&&model.ppsRolling?'Rullande Tension Chain Split':planDisplayName(PLAN[planId]);
 }
 function options(arr,value,labelFirst){let str=labelFirst?`<option value="">${esc(labelFirst)}</option>`:'';return str+arr.map(x=>`<option value="${esc(x.v)}" ${String(value)===String(x.v)?'selected':''}>${esc(x.t)}</option>`).join('')}
 const label=(name,content)=>`<label class="field"><span class="label">${name}</span>${content}</label>`;
@@ -3197,7 +3198,7 @@ function home(){
  if(d()&&(!model.planId||['other','custom'].includes(d().kind))){const a=d();return chrome(`<section class="ux-hero"><div class="ux-kicker">${a.phase==='setup'?'FÖRBEREDER PASS':bsPaused(a)?'PAUSAT PASS':'PÅGÅENDE PASS'}</div><h2>${esc(a.customName||SLOT_NAME[a.slot]||'Eget pass')}</h2><p>${a.kind==='custom'?'Eget träningspass · fristående från schemarotationen':'Fristående pass · schemarotationen påverkas inte'}</p>${button(a.phase==='setup'?'Fortsätt förbereda':bsPaused(a)?'Öppna pausat pass':'Återgå till pass','resumeWorkout','primary full')}</section>${tlWeeklyOverview()}<div class="ux-head-actions">${button('Scheman','goPlans','ghost')}${button('Historik','goHistory','ghost')}</div>`);}
  if(!model.planId){return chrome(`<section class="ux-hero"><h1 class="sr-only">Beautiful Strength – Hem</h1><div class="ux-kicker">Kom igång</div><h2>Välj träningsschema</h2><p>Välj ett av bokens 14 upplägg. Träna när det passar dig.</p>${button('Välj schema','goPlans','primary full')}${button('Skapa eget pass','openBuilder','ghost full')}</section>${tlWeeklyOverview()}<div class="ux-head-actions">${button('Övningar','goCatalog','ghost')}${button('Om metoden','goMethod','ghost')}</div>`);}
  const p=plan(),s=nextSlot();
- chrome(`<section class="ux-hero"><h1 class="sr-only">Beautiful Strength – Hem</h1><div class="ux-hero-head"><span class="ux-kicker">${d()?(d().phase==='setup'?'Förbereder pass':bsPaused(d())?'Pausat pass':'Pågående pass'):'Nästa pass'}</span>${plannedCyclePosition(p,draftCycleCursor(d()))&&(!d()||d().kind==='next')?`<span class="ux-week-position" aria-label="Nästa pass i träningsrotationen: ${esc(plannedCyclePosition(p,draftCycleCursor(d())))}">${esc(plannedCyclePosition(p,draftCycleCursor(d())))}</span>`:''}</div><h2>${esc(SLOT_NAME[d()?.slot||s])}</h2><p class="ux-hero-plan-meta" aria-label="Valt schema och frekvens">${p.name===SLOT_NAME[d()?.slot||s]?esc(tlPlanFrequencyLabel()):(model.planId==='pps3'&&model.ppsRolling?'Rullande PPS · utan fasta dagar':esc(tlPlanDisplayName())+' · '+esc(tlPlanFrequencyLabel()))}</p>${button(d()?(d().phase==='setup'?'Fortsätt förbereda':bsPaused(d())?'Öppna pausat pass':'Återgå till pass'):'Öppna pass','startNext','primary full')}</section>
+ chrome(`<section class="ux-hero"><h1 class="sr-only">Beautiful Strength – Hem</h1><div class="ux-hero-head"><span class="ux-kicker">${d()?(d().phase==='setup'?'Förbereder pass':bsPaused(d())?'Pausat pass':'Pågående pass'):'Nästa pass'}</span>${plannedCyclePosition(p,draftCycleCursor(d()))&&(!d()||d().kind==='next')?`<span class="ux-week-position" aria-label="Nästa pass i träningsrotationen: ${esc(plannedCyclePosition(p,draftCycleCursor(d())))}">${esc(plannedCyclePosition(p,draftCycleCursor(d())))}</span>`:''}</div><h2>${esc(SLOT_NAME[d()?.slot||s])}</h2><p class="ux-hero-plan-meta" aria-label="Valt schema och frekvens">${p.name===SLOT_NAME[d()?.slot||s]?esc(tlPlanFrequencyLabel()):(model.planId==='pps3'&&model.ppsRolling?'Rullande · utan fasta dagar':esc(tlPlanDisplayName())+' · '+esc(tlPlanFrequencyLabel()))}</p>${button(d()?(d().phase==='setup'?'Fortsätt förbereda':bsPaused(d())?'Öppna pausat pass':'Återgå till pass'):'Öppna pass','startNext','primary full')}</section>
  ${tlWeeklyOverview()}
  ${tlChainChart()}
  ${tlDataCheckNotice()}
@@ -5479,7 +5480,7 @@ let chooser=null;
 function chooserData(){
  if(!chooser)return null;
  const {kind,eid,chain}=chooser,e=entryById(eid),f=e?FAM[e.fid]:null;
- if(kind==='variant'&&f?.variants.length>1)return {title:f.id==='BS-EX-002'?'Höjd / upphängning':f.id==='BS-EX-010'?'Välj grepp':'Progression / variant',subtitle:f.id==='BS-EX-002'?'Höjd, fotställning och handplacering kan kombineras.':f.id==='BS-EX-010'?'Neutralt och supinerat grepp finns i bokreferensen. Reverse-grepp är ett separat Tension Log-tillägg. Inget är en svårighetsstege.':`${f.name} · Beautiful Strength 1.0`,multi:false,grouped:['BS-EX-016','BS-EX-020','BS-EX-025'].includes(f.id),items:(f.id==='BS-EX-002'?[0,1,2,3]:variantDisplayOrder(f,e.variant)).map(i=>({id:String(i),title:variantDisplayName(f,i),detail:variantRoleDetail(f,i),selected:String(e.variant)===String(i),group:f.id==='BS-EX-025'?sidePlankVariantGroup(i):f.id==='BS-EX-016'?([0,6,2,3,5,4,1].includes(i)?'Grundposition och Split Squat':[7,8].includes(i)?'Step-up':i===11?'Hover Lunge · hjälp av remmar':i===10?'Hover Lunge · kroppsvikt':i===12?'Hover Lunge · höjd':i===13?'Hover Lunge · extra vikt':'Äldre variant (bevarad)'):f.id==='BS-EX-020'?'Rörelsebana':undefined}))};
+ if(kind==='variant'&&f?.variants.length>1)return {title:f.id==='BS-EX-002'?'Höjd / upphängning':f.id==='BS-EX-010'?'Välj grepp':'Progression / variant',subtitle:f.id==='BS-EX-002'?'Höjd, fotställning och handplacering kan kombineras.':f.id==='BS-EX-010'?'Neutralt och supinerat grepp finns i bokreferensen. Reverse-grepp är ett separat Tension Log-tillägg. Inget är en svårighetsstege.':(isCur(f)?f.name:`${f.name} · Beautiful Strength 1.0`),multi:false,grouped:['BS-EX-016','BS-EX-020','BS-EX-025'].includes(f.id),items:(f.id==='BS-EX-002'?[0,1,2,3]:variantDisplayOrder(f,e.variant)).map(i=>({id:String(i),title:variantDisplayName(f,i),detail:variantRoleDetail(f,i),selected:String(e.variant)===String(i),group:f.id==='BS-EX-025'?sidePlankVariantGroup(i):f.id==='BS-EX-016'?([0,6,2,3,5,4,1].includes(i)?'Grundposition och Split Squat':[7,8].includes(i)?'Step-up':i===11?'Hover Lunge · hjälp av remmar':i===10?'Hover Lunge · kroppsvikt':i===12?'Hover Lunge · höjd':i===13?'Hover Lunge · extra vikt':'Äldre variant (bevarad)'):f.id==='BS-EX-020'?'Rörelsebana':undefined}))};
  if(['diveFeet','diveHands'].includes(kind)&&tlIsDive(f?.id)){
   const foot=kind==='diveFeet';const mod={feet:'standard',hands:'standard',...(e.modifiers||{})};const key=foot?'feet':'hands';
   return {title:foot?'Fotställning':'Handplacering',subtitle:f.id==='BS-EX-002'?'Dive Bomber Push-Up · Höjd, fotställning och handplacering kan kombineras.':'Dive Bomber Push-Up · Smal hand- eller fotställning minskar stabiliteten.',multi:false,items:[
