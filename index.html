@@ -1632,7 +1632,7 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .bs-plan-family .ux-plan-details>.ux-subtle{margin-top:12px;margin-bottom:8px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.10'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.11'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3799,13 +3799,13 @@ function entryHTML(e,setup=false){
  const en=tlSettings.language==='en';
  const shortUnit=e.unit==='sec'?(en?'sec':'sek'):(en?'reps':'reps');
  // Pull-Up equipment and grip may already be valid even when the
- // independent BS progression is not. Warn on the missing prompt only.
+ // independent BS progression is not. The whole line is marked, as for every exercise.
  const pullMissingProgression=tlIsPull(e.fid)&&!chosen;
  const selectedLine=pullMissingProgression
-  ? `<span class="tl-pull-progression-warning">Välj progression / variant</span>${tlPullChoice(e)?` · ${esc(tlPullLabels(e))}`:''} · ${shortUnit}`
+  ? `Välj progression / variant${tlPullChoice(e)?` · ${esc(tlPullLabels(e))}`:''} · ${shortUnit}`
   : `${esc(summary)} · ${shortUnit}`;
  return `<details class="card ux-exercise bs-exercise-compact${setBody?'':' bs-no-body'}${setup?' bs-setup-card':''}${tlWorksetDone(e)?' bs-ex-done':''}" data-entry="${e.id}" data-exercise-id="${e.id}"${CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''} ${openExerciseId===e.id?'open':''}>
- <summary class="ex-head"><div class="grow">${e.manual?'<span class="eyebrow">TILLÄGG</span>':''}<div class="ex-name">${esc(f.name)}</div><div class="ux-selected bs-selected-tap ${chosen?'':(pullMissingProgression?'':'missing')}">${selectedLine}</div><div class="bs-exercise-progress">${tlWorksetBadge(e)}</div>${tlElevationNote(e)?`<div class="bs-elevation-compact">${esc(tlElevationNote(e))}</div>`:''}${tlPrepPreviousPerformance(e)}</div></summary>
+ <summary class="ex-head"><div class="grow">${e.manual?'<span class="eyebrow">TILLÄGG</span>':''}<div class="ex-name">${esc(f.name)}</div><div class="ux-selected bs-selected-tap ${chosen?'':'missing'}">${selectedLine}</div><div class="bs-exercise-progress">${tlWorksetBadge(e)}</div>${tlElevationNote(e)?`<div class="bs-elevation-compact">${esc(tlElevationNote(e))}</div>`:''}${tlPrepPreviousPerformance(e)}</div></summary>
  <button type="button" class="bs-variant-row${chosen?'':' needs-choice'}" data-act="openExerciseSettings" data-eid="${e.id}" aria-label="${chosen?(en?'Settings for':'Inställningar för'):(en?'Choose variation for':'Välj variant för')} ${esc(f.name)}"><span class="bs-variant-text">${selectedLine}</span><span class="bs-variant-chev" aria-hidden="true">›</span></button>
  ${setBody?`<div class="ux-exercise-body bs-training-only bs-no-toolbar">${setBody}</div>`:''}
 </details>`;
