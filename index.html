@@ -1239,10 +1239,10 @@ html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[da
 .history-analysis-section > .tlm-panel,.history-analysis-section > .tlmu-panel{margin-top:0}
 /* Träningsvy: förtydliganden */
 .ux-prior-variant:last-child{margin-bottom:0}
-.bs-set-accordion .setinputs .check{position:relative;min-width:108px;min-height:48px;padding:0 16px!important;border:1.5px solid var(--line);border-radius:12px;background:var(--higher);justify-content:center;gap:0;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;align-self:end}
-.bs-set-accordion .setinputs .check input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.bs-set-accordion .setinputs .check:has(input:checked){border-color:var(--lime);background:color-mix(in srgb,var(--lime) 20%,var(--card))}
-.bs-set-accordion .setinputs .check:has(input:checked) span::before{content:'✓\00a0'}
+.bs-set-accordion .setinputs .check,.bs-set-cell .setinputs .check{position:relative;min-width:108px;min-height:48px;padding:0 16px!important;border:1.5px solid var(--line);border-radius:12px;background:var(--higher);justify-content:center;gap:0;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;align-self:end}
+.bs-set-accordion .setinputs .check input[type=checkbox],.bs-set-cell .setinputs .check input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.bs-set-accordion .setinputs .check:has(input:checked),.bs-set-cell .setinputs .check:has(input:checked){border-color:var(--lime);background:color-mix(in srgb,var(--lime) 20%,var(--card))}
+.bs-set-accordion .setinputs .check:has(input:checked) span::before,.bs-set-cell .setinputs .check:has(input:checked) span::before{content:'✓\00a0'}
 .bs-set-accordion .setinputs .check:has(input:focus-visible){outline:2px solid var(--lime);outline-offset:2px}
 .bs-set-option.is-empty:not([open])>.bs-set-option-head{min-height:44px;padding:4px 12px}
 .bs-set-option.is-empty:not([open]) .bs-set-option-value{display:none}
@@ -1586,8 +1586,36 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .bs-tool-item .ux-help-body p{margin:0}
 
 .bs-phase-line{font-weight:700}
+
+.sets.bs-sets-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.bs-set-cell.set{padding:12px;border-radius:13px;background:var(--card);min-width:0}
+.bs-set-cell.is-active:not(.done){border-color:color-mix(in srgb,var(--lime) 65%,var(--line))}
+.bs-set-cell-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bs-set-cell-head strong{font-size:16px}
+.bs-set-cell .setinputs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
+.bs-set-cell .setinputs .field>.label{font-size:12px;margin-bottom:4px}
+.bs-set-cell .setinputs input[inputmode=numeric]{min-height:48px;max-width:none;width:100%}
+.bs-set-cell .setinputs .check{min-width:0;width:100%}
+.bs-set-cell .bs-set-options{margin-top:8px}
+.bs-set-cell .bs-set-option-head{min-height:40px}
+
+.bs-set-cell:not(.side) .setinputs .field>.label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.bs-set-cell .setinputs input[inputmode=numeric]{min-height:52px;font-size:20px;font-weight:700;text-align:center}
+.bs-set-cell .setinputs .check{min-height:44px}
+.bs-set-more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:40px;margin-top:8px;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
+.bs-set-more>summary::-webkit-details-marker{display:none}
+.bs-set-more[open]>summary .bs-set-option-chevron{transform:rotate(180deg)}
+.bs-set-more .bs-set-options{margin-top:4px}
+
+.bs-sets-pair>details.set{grid-column:1/-1}
+.bs-set-cell.side .setinputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.bs-set-cell.side .setinputs .check{grid-column:1/-1}
+.bs-set-cell.side .setinputs input[inputmode=numeric]{padding-left:4px;padding-right:4px}
+.bs-set-cell.side .setinputs .field>.label{font-size:11px}
+
+.bs-exercise-compact .bs-selected-tap{width:fit-content;max-width:calc(100% - 8px)}
 </style></head><body><div id="root"></div><script>
-const APP_VERSION='0.18.1'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.2'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3394,8 +3422,16 @@ function tlPriorHint(e,i,k){
   if(!hit||(hit.differences&&hit.differences.length))return '';
   const vals=hit.x.sets.filter(z=>z.done&&sideRole(z,k)==='work'&&/^\d+$/.test(String(z[k]??'').trim())&&Number(z[k])>0).map(z=>String(Number(z[k])));
   let n=0;for(let j=0;j<i;j++)if(sideRole(e.sets[j],k)==='work')n++;
-  return vals[n]?(tlSettings.language==='en'?'Last ':'Senast ')+vals[n]:'';
+  return vals[n]?((e.sides&&tlPairMode(e))?vals[n]:(tlSettings.language==='en'?'Last ':'Senast ')+vals[n]):'';
  }catch(_){return '';}
+}
+// Kompakt vy: exakt två vanliga arbetsset utan sidor visas bredvid varandra i stället för som två dragspel.
+function tlPairMode(e){
+ if(!Array.isArray(e.sets))return false;
+ const roles=x=>e.sides?[sideRole(x,'a'),sideRole(x,'b')]:[x.role||'work'];
+ const work=e.sets.filter(x=>roles(x).every(r=>r==='work'));
+ if(e.sides)return e.sets.length===2&&work.length===2;
+ return work.length===2&&work.length+e.sets.filter(x=>x.role==='warmup').length===e.sets.length;
 }
 function setHTML(e,s,i){
  const en=tlSettings.language==='en';
@@ -3421,6 +3457,12 @@ function setHTML(e,s,i){
  const freezeDetail=showFreeze?`<details class="bs-set-option${freezeSummary?'':' is-empty'}" ${uxAttr('bs-freeze:'+e.id+':'+i,!!freezeSummary)}>
    <summary class="bs-set-option-head"><span class="bs-set-option-copy"><span class="bs-set-option-label">Freeze</span><span class="bs-set-option-value">${freezeSubtitle}</span></span><span class="bs-set-option-chevron" aria-hidden="true">⌄</span></summary>
    <div class="bs-set-option-body">${freezeInputs}<p class="ux-freeze-help">${en?'For work set 2: maintain reps/time next workout while refining technique and range of motion. Freeze is a note, not a lock. “Done” locks the set.':'För arbetsset 2: behåll reps/tid nästa gång och förbättra teknik och rörelseomfång. Freeze är en notering, inte en låsning. ”Klart” låser setet.'}</p></div></details>`:'';
+ if(tlPairMode(e)&&(side||s.role!=='warmup')){
+  const warm=!side&&s.role==='warmup'?`<span class="tag quiet">${en?'Warm-up':'Uppvärmning'}</span>`:'';
+  return `<div class="set bs-set-cell ${side?'side':''} ${s.done?'done':''} ${isActive?'is-active':''}" data-bs-eid="${e.id}"><div class="bs-set-cell-head"><strong>${esc(activeSetLabel(e,i))}</strong>${s.done?'<span class="bs-set-checkmark" aria-hidden="true">✓</span>':''}</div>
+ <div class="setinputs">${first}<label class="check"><input type="checkbox" data-change="done" data-eid="${e.id}" data-index="${i}" ${s.done?'checked':''}><span>${en?'Done':'Klart'}</span></label></div>${warm}
+ ${(hasExtra||showFreeze)?`<details class="bs-set-more" ${uxAttr('bs-more:'+e.id+':'+i,!!(extraValue||freezeSummary))}><summary>${en?'More':'Mer'}${extraValue?' · +'+esc(tlMassDisplay(extraValue)):''}${freezeSummary?' · Freeze':''}<span class="bs-set-option-chevron" aria-hidden="true">⌄</span></summary><div class="bs-set-options">${loadDetail}${freezeDetail}</div></details>`:''}</div>`;
+ }
  return `<details class="set bs-set-accordion ${s.done?'done':''} ${untouched?'bs-set-untouched':''}" data-bs-eid="${e.id}" ${uxAttr('bs-set:'+e.id+':'+i,isActive)}>
  <summary class="bs-set-summary"><span class="bs-set-summary-left"><strong>${esc(activeSetLabel(e,i))}</strong><span class="bs-set-summary-result">${short}</span></span><span class="bs-set-summary-right">${s.done?'<span class="bs-set-checkmark" aria-hidden="true">✓</span>':''}<span class="bs-set-toggle" aria-hidden="true">⌄</span></span></summary>
  <div class="bs-set-body"><div class="setinputs ${side?'side':''}">${first}${second}<label class="check"><input type="checkbox" data-change="done" data-eid="${e.id}" data-index="${i}" ${s.done?'checked':''}><span>${en?'Done':'Klart'}</span></label></div>
@@ -3710,7 +3752,7 @@ function entryHTML(e,setup=false){
  const setBody=setup?'':`${restPanel(e)}${e.unit==='sec'?`<div class="card soft stopwatch-panel" data-stopwatch data-eid="${e.id}"><strong>Stoppur</strong><div class="stopwatch-time" data-stopwatch-time aria-live="off">${activeStopwatch?.eid===e.id?stopwatchSeconds():0} s</div><div class="stopwatch-controls">${button('Start','timerStart','primary stopwatch-start',`data-eid="${e.id}" ${activeStopwatch?'disabled':''}`)}${e.sides?`<div class="stopwatch-sides">${bsSideKeys(e).map(k=>button(bsSideLabel(k), 'timerStopSide','',`data-eid="${e.id}" data-side="${k}" ${activeStopwatch?.eid===e.id?'':'disabled'}`)).join('')}</div>`:button('Stoppa och fyll i','timerStop','full',`data-eid="${e.id}" ${activeStopwatch?.eid===e.id?'':'disabled'}`)}${button('Nollställ','timerReset','ghost stopwatch-reset',`data-eid="${e.id}" ${activeStopwatch?.eid===e.id?'':'disabled'}`)}</div></div>`:''}
  ${tlProgressionPlanHint(e)}
  ${previousPerformance(e)}
- <div class="sets">${e.sets.map((s,i)=>setHTML(e,s,i)).join('')}</div>
+ <div class="sets${tlPairMode(e)?' bs-sets-pair':''}">${e.sets.map((s,i)=>setHTML(e,s,i)).join('')}</div>
  ${msg&&!needsRetest(e)?`<div class="note ${e.sides?'side-feedback':''}">${e.sides?msg:esc(msg)}</div>`:''}
  ${setup?'':tlProgressionAdvice(e)}
  ${e.sides&&(['a','b'].some(k=>sideNeedsRetest(e,k)))?`<div class="actions">${['a','b'].filter(k=>sideNeedsRetest(e,k)).map(k=>button('Omklassificera '+(k==='a'?'vänster':'höger')+' + nytt arbetsset','reclassifySide','sm primary',`data-eid="${e.id}" data-side="${k}"`)).join('')}</div>`:''}
