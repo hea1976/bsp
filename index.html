@@ -1629,9 +1629,10 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .tl-setting-options.bs-plan-days{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));margin:8px 0 12px}
 .bs-plan-days-label{margin-top:12px}
 .bs-plan-family .ux-plan-details>.btn.full{margin-top:12px}
+.bs-plan-family .ux-plan-details>.ux-subtle{margin-top:12px;margin-bottom:8px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.9'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.10'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3247,42 +3248,33 @@ function weekdaySlotLabel(slot){
 const TL_PLAN_FAMILIES=[
  {id:'fb',name:'Full-Body',sub:'2 eller 3 dagar/vecka',text:'Alla sex kedjorna under samma pass.',def:'fb3',variants:[['fb2','2'],['fb3','3']]},
  {id:'ppself',name:'Movement or Support Chain Split',sub:'3, 4 eller 6 dagar/vecka',text:'Push, Pull och Squat på ett pass, Flexion, Extension och Lateral på nästa.',def:'ppself4',variants:[['ppself3','3'],['ppself4','4'],['ppself6','6']]},
- {id:'pps',name:'Tension Chain Split',sub:'Rullande, 3 eller 6 dagar/vecka',text:'Push + Flexion, Pull + Extension och Squat + Lateral, ett par per pass.',def:'pps4',variants:[['pps3','3'],['pps4','Rullande'],['pps6','6']]},
+ {id:'pps',name:'Tension Chain Split',sub:'Rullande, 3 eller 6 dagar/vecka',text:'Push + Flexion, Pull + Extension och Squat + Lateral, ett par per pass.',def:'roll',variants:[['pps3','3'],['roll','Rullande'],['pps6','6']]},
  {id:'ul',name:'Upper/Lower',sub:'3, 4 eller 6 dagar/vecka',text:'Upper: Push, Pull och Flexion. Lower: Squat, Extension och Lateral.',def:'ul4',variants:[['ul3','3'],['ul4','4'],['ul6','6']]},
  {id:'pp',name:'Push/Pull',sub:'3, 4 eller 6 dagar/vecka',text:'Push: Push, Squat och Flexion. Pull: Pull, Extension och Lateral.',def:'pp4',variants:[['pp3','3'],['pp4','4'],['pp6','6']]},
  {id:'ulc',name:'Upper/Lower/Core',sub:'3 eller 6 dagar/vecka',text:'Upper: Push och Pull. Lower: Squat och Extension. Core: Flexion och Lateral.',def:'ulc3',variants:[['ulc3','3'],['ulc6','6']]}
 ];
 const TL_PLAN_FAMILY_OF=Object.fromEntries(TL_PLAN_FAMILIES.flatMap(f=>f.variants.map(v=>[v[0],f])));
+TL_PLAN_FAMILY_OF.pps4=TL_PLAN_FAMILIES.find(f=>f.id==='pps'); // older rolling plan id, still valid in saved data
+const tlRollingNow=()=>model.planId==='pps3'&&model.ppsRolling===true;
 const tlPlanPick={};
 function planDisplayName(p){return TL_PLAN_FAMILY_OF[p?.id]?.name||p?.name||'';}
-function tlPlanPicked(f){const act=TL_PLAN_FAMILY_OF[model.planId]===f?model.planId:null;const id=tlPlanPick[f.id];return f.variants.some(v=>v[0]===id)?id:(act||f.def);}
+function tlPlanPicked(f){const act=tlRollingNow()?(f.id==='pps'?'roll':null):TL_PLAN_FAMILY_OF[model.planId]===f?(model.planId==='pps4'?'roll':model.planId):null;const id=tlPlanPick[f.id];return f.variants.some(v=>v[0]===id)?id:(act||f.def);}
 function planWeeksHTML(p){return p.weeks.map((w,ii)=>`<div class="${p.weeks.length>1?'small':''}">${p.weeks.length>1?`<div class="muted small">Exempelvecka ${ii+1}</div>`:''}<div class="week">${w.map((slot,j)=>`<div class="day ${slot?'train':'rest'}"><strong>${['Mån','Tis','Ons','Tor','Fre','Lör','Sön'][j]}</strong>${weekdaySlotLabel(slot)}</div>`).join('')}</div></div>`).join('');}
 function planRotationHTML(p,active){
  if(!active)return '';
  const position=tlHistoryRotationCursor(p.id,model.sessions),positionLabel=plannedCyclePosition(p,position);
  return `<div class="tl-rotation-controls"><div class="tl-rotation-position">Nästa i rotationen <strong>${esc(positionLabel||'Pass 1')}</strong></div>${position>0?button('Starta om rotation','askRestartRotation','sm ghost full',`data-plan="${p.id}"`):''}${tlCanUndoRotationRestart(p.id)?button('Ångra senaste omstart','undoRestartRotation','sm ghost full',`data-plan="${p.id}"`):''}<p class="tl-rotation-help">Omstarten gäller bara detta schema. Tidigare pass ligger kvar i Historik.</p></div>`;
 }
-function planFamilyCard(f){
- const pid=tlPlanPicked(f),p=PLAN[pid],activeFam=TL_PLAN_FAMILY_OF[model.planId]===f,active=model.planId===pid&&!(pid==='pps3'&&model.ppsRolling===true);
+function planFamilyCard(f,open=false){
+ const pid=tlPlanPicked(f),roll=pid==='roll',p=PLAN[roll?'pps4':pid],rp=roll?PLAN.pps3:p,activeFam=TL_PLAN_FAMILY_OF[model.planId]===f,active=roll?tlRollingNow()||model.planId==='pps4':model.planId===pid&&!tlRollingNow();
  const label=f.variants.find(v=>v[0]===pid)?.[1]||'';
  const chooser=`<div class="muted small bs-plan-days-label">Dagar per vecka</div><div class="tl-setting-options bs-plan-days" style="--n:${f.variants.length}" role="group" aria-label="Dagar per vecka">${f.variants.map(v=>`<button type="button" data-act="planVariant" data-fam="${f.id}" data-plan="${v[0]}" aria-pressed="${v[0]===pid}">${v[1]}</button>`).join('')}</div>`;
- const act=active?button('Avfölj','askUnfollow','sm plan-unfollow full',`data-plan="${p.id}" aria-label="Avfölj ${esc(f.name)}"`):button(`Välj ${esc(f.name)}, ${esc(/^\d+$/.test(label)?label+' dagar':label.toLowerCase())}`,'choosePlan','sm full',`data-plan="${p.id}"`);
- return `<article class="ux-plan bs-plan-family"><details ${uxAttr('planfam:'+f.id)}><summary><div class="grow"><strong>${esc(f.name)}</strong><div class="ux-subtle">${esc(f.sub)}${activeFam?' · Följer':''}</div></div></summary><div class="ux-plan-details"><p>${esc(f.text)}</p>${chooser}<div class="ux-subtle">${esc(p.freq)}</div>${planWeeksHTML(p)}<div class="source">Exempel ur boken – inte fasta träningsdagar.</div>${planRotationHTML(p,active)}${act}</div></details></article>`;
+ const act=active?button('Avfölj','askUnfollow','sm plan-unfollow full',`data-plan="${model.planId}" aria-label="Avfölj ${esc(f.name)}"`):button(`Välj ${esc(f.name)}, ${esc(/^\d+$/.test(label)?label+' dagar':label.toLowerCase())}`,roll?'rollingPPS':'choosePlan','sm full',`data-plan="${rp.id}"`);
+ return `<article class="ux-plan bs-plan-family"><details ${uxAttr('planfam:'+f.id,open)}><summary><div class="grow"><strong>${esc(f.name)}</strong><div class="ux-subtle">${esc(f.sub)}${activeFam?' · Följer':''}</div></div></summary><div class="ux-plan-details"><p>${esc(f.text)}</p>${chooser}<div class="ux-subtle">${esc(roll?'Rullande · utan fasta dagar':p.freq)}</div>${planWeeksHTML(p)}<div class="source">Exempel ur boken – inte fasta träningsdagar.</div>${planRotationHTML(rp,active)}${act}</div></details></article>`;
 }
 function planCard(p,open=false){
  const active=p.id===model.planId;
  return `<article class="ux-plan ${active?'followed':''}"><details ${uxAttr('plan:'+p.id,open)}><summary><div class="grow"><strong>${esc(planDisplayName(p))}</strong><div class="ux-subtle">${esc(p.freq)}${active?(p.id==='pps3'&&model.ppsRolling?' · Följer i rullande läge':' · Följer'):''}</div></div></summary><div class="ux-plan-details"><p>${esc(TL_PLAN_FAMILY_OF[p.id]?.text||p.text)}</p>${planWeeksHTML(p)}<div class="source">Exempel ur boken – inte fasta träningsdagar.</div>${planRotationHTML(p,active)}</div></details>${active?button('Avfölj','askUnfollow','sm plan-unfollow',`data-plan="${p.id}" aria-label="Avfölj ${esc(planDisplayName(p))}"`):button('Välj','choosePlan','sm',`data-plan="${p.id}"`)}</article>`;
-}
-function rollingPpsCard(){
- const active=model.planId==='pps3'&&model.ppsRolling===true;
- return `<section class="card bs-rolling-pps" aria-label="Rullande PPS">
-  <div class="ux-kicker">App-läge · originalets PPS-pass</div>
-  <h2>Rullande PPS</h2>
-  <p>Push → Pull → Squat → Push. Träna när dagsformen passar, utan fasta veckodagar. Nästa pass bestäms av det senast sparade PPS-passet.</p>
-  <div class="bs-rolling-steps" aria-label="Passrotation"><span class="bs-rolling-step">Push</span><span class="bs-rolling-step">Pull</span><span class="bs-rolling-step">Squat</span></div>
-  <p class="bs-rolling-plan-note">Startförslag: Level 1 och 2 · två raka arbetsset per övning. Level 3 kan läggas till manuellt. Inga ändringar i Matts pass.</p>
-  ${active?`<div class="bs-rolling-active">${tlSettings.language==='en'?'Rolling PPS is active · next':'Rullande PPS är aktivt · nästa'} ${esc(SLOT_NAME[nextSlot()]||'pass')}</div>${button('Byt till PPS · 3 dagar/vecka','classicPPS','ghost full')}`:button('Välj rullande PPS','rollingPPS','primary full')}
- </section>`;
 }
 function phaseCard(){
  const cur=TL_PHASES[model.phase],opts=[{v:'',t:'Ingen fas (standard)'},...Object.keys(TL_PHASES).map(k=>({v:k,t:TL_PHASES[k].sv}))];
@@ -3290,11 +3282,11 @@ function phaseCard(){
 }
 function plans(){
  // 0.13.0: recommendation first. Your active plan on top, a recommendation when none is active, the rest collapsed under "Andra scheman".
- const rollingActive=model.planId==='pps3'&&model.ppsRolling===true,activePlan=model.planId&&!rollingActive?PLAN[model.planId]:null;
- const top=rollingActive?`<h2 class="ux-section-title">Ditt schema</h2>${rollingPpsCard()}`:activePlan?`<h2 class="ux-section-title">Ditt schema</h2><div class="ux-plan-list">${planCard(activePlan,true)}</div>`:`<h2 class="ux-section-title">Rekommenderat</h2>${rollingPpsCard()}`;
- const others=TL_PLAN_FAMILIES.map(planFamilyCard).join('');
- const extra=activePlan?rollingPpsCard():'';
- chrome(`<div class="ux-page-head"><h1 class="h1">Scheman</h1><p>Ditt aktiva schema ligger överst. Tryck på ett annat schema för detaljer och exempelveckor.</p></div>${model.planId?`<div class="ux-head-actions">${button('Nästa pass','startNext','primary')}${button('Välj annat pass','manualPick','ghost')}</div>`:''}${top}${phaseCard()}<section class="bs-other-plans"><h2 class="ux-section-title">Andra scheman</h2>${extra}<div class="ux-plan-list">${others}</div></section>`)}
+ const rollingActive=tlRollingNow(),activePlan=model.planId&&!rollingActive?PLAN[model.planId]:null;
+ const famActive=TL_PLAN_FAMILY_OF[model.planId];
+ const top=rollingActive?`<h2 class="ux-section-title">Ditt schema</h2><div class="ux-plan-list">${planFamilyCard(TL_PLAN_FAMILY_OF.pps3,true)}</div>`:activePlan?`<h2 class="ux-section-title">Ditt schema</h2><div class="ux-plan-list">${famActive?planFamilyCard(famActive,true):planCard(activePlan,true)}</div>`:'';
+ const others=TL_PLAN_FAMILIES.filter(f=>!(rollingActive||activePlan)||f!==(rollingActive?TL_PLAN_FAMILY_OF.pps3:famActive)).map(f=>planFamilyCard(f)).join('');
+ chrome(`<div class="ux-page-head"><h1 class="h1">Scheman</h1><p>Ditt aktiva schema ligger överst. Tryck på ett annat schema för detaljer och exempelveckor.</p></div>${model.planId?`<div class="ux-head-actions">${button('Nästa pass','startNext','primary')}${button('Välj annat pass','manualPick','ghost')}</div>`:''}${top}<section class="bs-other-plans"><h2 class="ux-section-title">${top?'Andra scheman':'Välj schema'}</h2><div class="ux-plan-list">${others}</div></section>${phaseCard()}`)}
 // Editorial variant roles, distinct from source descriptions.
 // The SOURCE_DATA family/variant sequence and indices are immutable: old sessions
 // and remembered variants retain precisely the same identities.
