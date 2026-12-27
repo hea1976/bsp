@@ -883,11 +883,11 @@ html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[da
 .ux-order-item>.ux-drag-handle{top:50%;right:11px;transform:translateY(-50%)}
 .ux-drag-handle .ux-grip-dots{width:22px;height:22px;display:block;pointer-events:none}
 /* Keep the disclosure arrow visually separate from the grip. */
-.ux-order-item:has(> .ux-drag-handle)>.ux-exercise>summary{padding-right:112.0px}
-.ux-order-item:has(> .ux-drag-handle)>.ux-exercise>summary::after{right:73px}
+.ux-order-item:has(> .ux-drag-handle:focus-visible)>.ux-exercise>summary{padding-right:112.0px}
+.ux-order-item:has(> .ux-drag-handle:focus-visible)>.ux-exercise>summary::after{right:73px}
 @media(max-width:359px){
-.ux-order-item:has(> .ux-drag-handle)>.ux-exercise>summary{padding-right:106.0px}
-.ux-order-item:has(> .ux-drag-handle)>.ux-exercise>summary::after{right:68px}
+.ux-order-item:has(> .ux-drag-handle:focus-visible)>.ux-exercise>summary{padding-right:106.0px}
+.ux-order-item:has(> .ux-drag-handle:focus-visible)>.ux-exercise>summary::after{right:68px}
 }
 /* Faithful vector trace of user-supplied BS monogram (presentation only). */
 .mark{border:0;transform:none;background:transparent;min-width:56px;min-height:56px;width:56px;height:56px;flex:none;color:var(--lime);display:grid;place-items:center}
@@ -1263,19 +1263,19 @@ html:is([data-tl-appearance="jeran-dark"],[data-tl-appearance="jeran-light"],[da
 /* Pilar i övningskortet: samma SVG-pil (16 px, samma linjetjocklek) överallt. Stängd = nedåt, öppen = uppåt. Variantens pil (höger) ligger i samma kolumn som kortets pil. */
 .bs-exercise-compact>summary{position:relative}
 .ux-order-item>.ux-exercise>summary{--bs-chev-r:57px}
-.ux-order-item:has(> .ux-drag-handle)>.ux-exercise>summary{--bs-chev-r:73px}
+.ux-order-item:has(> .ux-drag-handle:focus-visible)>.ux-exercise>summary{--bs-chev-r:73px}
 .ux-order-item>.bs-exercise-compact[open]>summary,.ux-order-item>.bs-setup-card>summary{--bs-chev-r:12px}
-@media(max-width:359px){.ux-order-item>.ux-exercise>summary{--bs-chev-r:54px}.ux-order-item:has(> .ux-drag-handle)>.ux-exercise>summary{--bs-chev-r:68px}.ux-order-item>.bs-exercise-compact[open]>summary,.ux-order-item>.bs-setup-card>summary{--bs-chev-r:12px}}
+@media(max-width:359px){.ux-order-item>.ux-exercise>summary{--bs-chev-r:54px}.ux-order-item:has(> .ux-drag-handle:focus-visible)>.ux-exercise>summary{--bs-chev-r:68px}.ux-order-item>.bs-exercise-compact[open]>summary,.ux-order-item>.bs-setup-card>summary{--bs-chev-r:12px}}
 .bs-exercise-compact.ux-exercise>summary::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .bs-exercise-compact .bs-selected-tap{padding-left:24px;text-indent:-22px}
 .bs-exercise-compact .bs-selected-tap::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;text-indent:0;background-color:currentColor;color:var(--muted);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m9 18 6-6-6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m9 18 6-6-6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .bs-exercise-compact .bs-selected-tap.missing::before{color:var(--lime)}
 .bs-set-toggle,.bs-set-option-chevron{font-size:0;line-height:0;display:inline-block;flex:0 0 16px;width:16px;height:16px;background-color:currentColor;color:var(--muted);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .bs-set-accordion[open] .bs-set-toggle,.bs-set-option[open] .bs-set-option-chevron{color:var(--lime)}
-.ux-order-item:not(:has(> .ux-drag-handle))>.bs-exercise-compact>summary{--bs-chev-r:12px;padding-right:52.0px!important}
-.ux-order-item:not(:has(> .ux-drag-handle))>.bs-exercise-compact>summary::after{right:12px;top:12px;transform:none}
-.ux-order-item:not(:has(> .ux-drag-handle))>.bs-exercise-compact[open]>summary::after{right:12px;top:12px;transform:rotate(180deg)}
-.ux-order-item:not(:has(> .ux-drag-handle))>.bs-setup-card>summary{padding-right:12px!important}
+.ux-order-item:not(:has(> .ux-drag-handle:focus-visible))>.bs-exercise-compact>summary{--bs-chev-r:12px;padding-right:52.0px!important}
+.ux-order-item:not(:has(> .ux-drag-handle:focus-visible))>.bs-exercise-compact>summary::after{right:12px;top:12px;transform:none}
+.ux-order-item:not(:has(> .ux-drag-handle:focus-visible))>.bs-exercise-compact[open]>summary::after{right:12px;top:12px;transform:rotate(180deg)}
+.ux-order-item:not(:has(> .ux-drag-handle:focus-visible))>.bs-setup-card>summary{padding-right:12px!important}
 /* Global regel: alla hopfällbara fält har samma pil (nedåt = stängd, uppåt = öppen), samma storlek och linjetjocklek. */
 .catalog-item details>summary::after,.ux-panel>summary::after,.ux-help>summary::after,.history-editor .hist-edit-entry>summary::after,.tlm-panel>summary::after,.ux-plan details>summary::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");transform:none}
 .catalog-item details[open]>summary::after,.ux-panel[open]>summary::after,.ux-help[open]>summary::after,.history-editor .hist-edit-entry[open]>summary::after,.tlm-panel[open]>summary::after,.ux-plan details[open]>summary::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");transform:rotate(180deg)}
@@ -1631,11 +1631,15 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .bs-plan-family .ux-plan-details>.btn.full{margin-top:12px}
 .bs-plan-family .ux-plan-details>.ux-subtle{margin-top:12px;margin-bottom:8px}
 .bs-flow-opt{display:grid;gap:4px}
-/* Compact exercise cards: text stays clear of the 44 px drag handle (right 11 px + 44 px + 12 px gap). */
-.ux-order-item:has(> .ux-drag-handle)>.bs-exercise-compact:not([open])>summary{padding-right:calc(48px + 16px)!important}
+
+/* 0.18.17: reorder by long press. The handle buttons are visually hidden unless focused by keyboard. */
+.ux-order-item>.ux-drag-handle:not(:focus-visible),.ux-level-divider>.ux-level-drag-handle:not(:focus-visible){position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;opacity:0!important;pointer-events:none!important;transform:none!important}
+.ux-order-item>.ux-exercise>summary,.ux-level-divider{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ux-order-item.ux-lifted,.ux-level-section.ux-lifted .ux-level-divider{box-shadow:0 8px 24px #000a;outline:2px solid var(--lime);outline-offset:0;border-radius:20px;transform:scale(1.02);transition:transform .12s ease,box-shadow .12s ease}
+.ux-level-section.ux-lifted .ux-level-divider{border-radius:12px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.16'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.17'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2886,17 +2890,51 @@ function orderAutoScroll(){
  if(dy){window.scrollBy(0,dy);updateOrderDragTarget();}
  orderDragFrame=requestAnimationFrame(orderAutoScroll);
 }
-function beginOrderDrag(ev){
- const h=ev.target.closest('[data-drag-eid],[data-drag-level]');
- if(!h||!d()||h.disabled||!ev.isPrimary||(ev.pointerType==='mouse'&&ev.button!==0))return;
+function beginOrderDrag(ev,forced,capEl){
+ const h=forced||ev.target.closest('[data-drag-eid],[data-drag-level]');
+ if(!h||!d()||h.disabled||!ev.isPrimary||(ev.pointerType==='mouse'&&ev.button!==0))return false;
  const isLevel=h.hasAttribute('data-drag-level');
  const level=isLevel?Number(h.dataset.dragLevel):null;
  const e=isLevel?null:d().entries.find(x=>x.id===h.dataset.dragEid);
- if(isLevel?(!tlLevelSequence(d()).includes(level)||tlAnyRecordedWork(d())):(!e||levelHasRecordedWork(d(),FAM[e.fid]?.level)))return;
- orderDrag={kind:isLevel?'level':'exercise',eid:e?.id||null,level:isLevel?level:FAM[e.fid]?.level,pointerId:ev.pointerId,handle:h,startX:ev.clientX,startY:ev.clientY,x:ev.clientX,y:ev.clientY,moved:false,target:null,after:false};
- try{h.setPointerCapture(ev.pointerId)}catch(e){}
+ if(isLevel?(!tlLevelSequence(d()).includes(level)||tlAnyRecordedWork(d())):(!e||levelHasRecordedWork(d(),FAM[e.fid]?.level)))return false;
+ const cap=capEl||h;
+ orderDrag={kind:isLevel?'level':'exercise',eid:e?.id||null,level:isLevel?level:FAM[e.fid]?.level,pointerId:ev.pointerId,handle:cap,startX:ev.clientX,startY:ev.clientY,x:ev.clientX,y:ev.clientY,moved:false,target:null,after:false};
+ try{cap.setPointerCapture(ev.pointerId)}catch(e){}
  ev.preventDefault();
+ return true;
 }
+// 0.18.17: long press (about 0.4 s) on an exercise card or a Level heading lifts it for reordering. The old handle buttons stay in the DOM,
+// visually hidden, for keyboard and screen-reader use (ArrowUp/ArrowDown).
+const LP_MS=400,LP_SLOP=8;let lpTimer=0,lpStart=null,lpSuppressClick=false;
+function lpCancel(){if(lpTimer)clearTimeout(lpTimer);lpTimer=0;lpStart=null;}
+function lpDown(ev){
+ lpCancel();
+ if(orderDrag||!ev.isPrimary||(ev.pointerType==='mouse'&&ev.button!==0)||!d())return;
+ const t=ev.target instanceof Element?ev.target:null;if(!t)return;
+ if(t.closest('input,select,textarea,a,button,label,.ux-drag-handle'))return;
+ let el=t.closest('.ux-order-item>.ux-exercise>summary'),h=null;
+ if(el)h=el.parentElement.parentElement.querySelector(':scope>[data-drag-eid]');
+ else{el=t.closest('.ux-level-divider');if(el)h=el.querySelector('[data-drag-level]');}
+ if(!el||!h)return;
+ lpStart={x:ev.clientX,y:ev.clientY,id:ev.pointerId,ev,el,h};
+ lpTimer=setTimeout(()=>{
+  const st=lpStart;lpTimer=0;if(!st||orderDrag)return;
+  const fake={isPrimary:true,pointerType:st.ev.pointerType,button:0,pointerId:st.id,clientX:st.x,clientY:st.y,preventDefault(){}};
+  if(!beginOrderDrag(fake,st.h,st.el))return;
+  orderDrag.lifted=true;
+  const box=st.el.closest('.ux-order-item,.ux-level-section');box?.classList.add('ux-lifted');orderDrag.liftEl=box;
+  try{navigator.vibrate?.(18);}catch(_){}
+ },LP_MS);
+}
+function lpMove(ev){
+ if(!lpStart||ev.pointerId!==lpStart.id)return;
+ if(Math.hypot(ev.clientX-lpStart.x,ev.clientY-lpStart.y)>LP_SLOP)lpCancel();
+ else{lpStart.x=ev.clientX;lpStart.y=ev.clientY;}
+}
+// Once lifted, keep the browser from scrolling the page under the finger; drag auto-scroll takes over.
+document.addEventListener('touchmove',ev=>{if(orderDrag?.lifted&&ev.cancelable)ev.preventDefault();},{passive:false});
+document.addEventListener('contextmenu',ev=>{const t=ev.target instanceof Element?ev.target:null;if(t&&(lpStart||orderDrag?.lifted)&&t.closest('.ux-order-item>.ux-exercise>summary,.ux-level-divider'))ev.preventDefault();});
+document.addEventListener('click',ev=>{if(lpSuppressClick){lpSuppressClick=false;ev.preventDefault();ev.stopPropagation();}},true);
 function moveOrderDrag(ev){
  const drag=orderDrag;if(!drag||ev.pointerId!==drag.pointerId)return;
  drag.x=ev.clientX;drag.y=ev.clientY;
@@ -2910,7 +2948,8 @@ function finishOrderDrag(commit){
  orderDrag=null;
  if(orderDragFrame){cancelAnimationFrame(orderDragFrame);orderDragFrame=0;}
  try{if(drag.handle.hasPointerCapture(drag.pointerId))drag.handle.releasePointerCapture(drag.pointerId)}catch(e){}
- clearDropHints();drag.ghost?.remove();
+ clearDropHints();drag.ghost?.remove();drag.liftEl?.classList.remove('ux-lifted');
+ if(drag.lifted){lpSuppressClick=true;setTimeout(()=>{lpSuppressClick=false;},350);}
  if(commit&&drag.moved&&drag.target!==null){
   if(drag.kind==='level'){
    if(drag.target!==drag.level&&rearrangeLevels(drag.level,drag.target,drag.after))toast('Level-ordningen uppdaterad.');
@@ -3998,7 +4037,7 @@ function workout(){
  ${setup&&missing.length?`<div class="ux-sticky-prompt">Välj Level för ${missing.map(ch=>esc(CHAIN_NAMES[ch])).join(', ')} innan du startar.</div>`:setup?`<div class="ux-head-actions">${button('Starta pass','beginWorkout','primary full')}</div>`:''}
  ${levelControls?`<details class="ux-panel" ${uxAttr('workout-levels',missing.length>0)}><summary><div class="grow"><strong>Träningsomfattning</strong><div class="ux-subtle">${esc(configLabel)}</div></div></summary><div class="ux-panel-body">${levelControls}<p class="ux-subtle">Level väljer antal övningar, inte svårighetsgrad.</p></div></details>`:''}
  <details class="ux-panel" ${uxAttr('workout-options')}><summary><div class="grow"><strong>Passinställningar</strong><div class="ux-subtle">${esc(({straight:'Raka set',superset:'Superset · parvis',circuit:'Cirkel'}[a.format||'straight']))}</div></div></summary><div class="ux-panel-body">${pickerField('Träningsflöde',pickerButton('format',({straight:'Raka set',superset:'Superset · parvis',circuit:'Cirkel'}[a.format||'straight']),'',''))}${a.kind==='custom'?'':`<div class="bs-flow-opt"><label class="row muted small"><input type="checkbox" data-change="rotationEnabled" ${model.rotationEnabled!==false?'checked':''}> Rotera Level 1 och 2 automatiskt</label><p class="ux-flow-note">Gäller kommande schemapass, inte dagens redan öppnade pass. Level 3 ordnas manuellt.</p></div>${a.slot==='full'?`<div class="bs-flow-opt"><label class="row muted small"><input type="checkbox" data-change="groupRotation" ${model.groupRotation===true?'checked':''}> Full-Body: rotera inom huvudkedjor och stödkedjor</label><p class="ux-flow-note">Av: fast bokordning. På: Push, Pull, Squat roterar sinsemellan och Flexion, Extension, Lateral roterar sinsemellan.</p></div>`:''}`}<p class="ux-flow-note">Cirkel: set 1 av alla övningar i Level 1 och 2, sedan varv 2. Level 3 körs efteråt som raka set. Superset: två och två inom leveln. Appen växlar efter Klart och visar autoreglerad vila. Du kan alltid byta övning själv.</p>${a.kind==='custom'?'':`<div class="ux-reset-actions">${button('Återställ level- och övningsordning','resetOrder','ghost sm')}<span class="ux-reset-help">Innan du registrerat set återställs både levels och övningar. Efter registrering kan bara orörda levels interna ordning återställas.</span>${['next','other'].includes(a.kind)?`${button('Återställ hela passet…','askResetWorkout','sm ghost danger')}<span class="ux-reset-help">Börja om från förberedelser. Kräver bekräftelse och tar bort osparade uppgifter i detta pass.</span>`:''}</div>`}</div></details>
- <section class="ux-section"><div class="ux-section-heading"><h2 class="ux-section-title">Övningar</h2><div class="ux-order-head"><span class="ux-subtle" aria-label="Totalt ${a.entries.length} övningar">${a.entries.length}</span></div></div>${isActive&&flowEnabled(a)?`<p class="ux-flow-progress">Level för level · ett set per övning och runda. ${a.flowNextNotice?esc(a.flowNextNotice):'Öppna första övningen för att börja.'}</p>`:''}${tlLevelSequence(a).length>1?`<details class="ux-help bs-order-help" ${uxAttr('help:order')}><summary>Så ändrar du ordningen</summary><div class="ux-help-body"><p class="ux-order-info">Dra i handtaget med sex punkter vid en <strong>Level-rubrik</strong> för att flytta hela leveln. Använd samma handtag på övningskorten för att ändra ordningen inom leveln. Level-ordningen gäller dagens pass och låses när du börjar registrera set.</p></div></details>`:''}<div class="ux-exercises">${renderExerciseList(a.entries,setup)}</div></section>
+ <section class="ux-section"><div class="ux-section-heading"><h2 class="ux-section-title">Övningar</h2><div class="ux-order-head"><span class="ux-subtle" aria-label="Totalt ${a.entries.length} övningar">${a.entries.length}</span></div></div>${isActive&&flowEnabled(a)?`<p class="ux-flow-progress">Level för level · ett set per övning och runda. ${a.flowNextNotice?esc(a.flowNextNotice):'Öppna första övningen för att börja.'}</p>`:''}${tlLevelSequence(a).length>1?`<details class="ux-help bs-order-help" ${uxAttr('help:order')}><summary>Så ändrar du ordningen</summary><div class="ux-help-body"><p class="ux-order-info">Håll in fingret en stund på en <strong>Level-rubrik</strong> tills den lyfts, och dra för att flytta hela leveln. Gör likadant på ett övningskort för att ändra ordningen inom leveln. Level-ordningen gäller dagens pass och låses när du börjar registrera set.</p></div></details>`:''}<div class="ux-exercises">${renderExerciseList(a.entries,setup)}</div></section>
  ${a.kind==='custom'?`<p class="tl-builder-disclaimer">Eget pass · Övningsvalet sparas med detta pass. Passet påverkar inte Beautiful Strengths programrotation.</p>`:`<details class="ux-panel" ${uxAttr('workout-addons')}><summary><strong>+ Lägg till övning</strong></summary><div class="ux-panel-body"><p class="ux-subtle">Komplettera dagens pass med en Level 3-övning.</p>${pickerField('Level 3',pickerButton('addChoice',FAM[addChoice]?.name||'Välj Level 3-övning','','',!addChoice))}<label class="row muted small"><input type="checkbox" data-change="saveAccessory" ${saveAccessory?'checked':''}> Kom ihåg för den här passtypen</label>${button('Lägg till vald övning','appendExercise','primary full')}${(model.addons[model.planId+'::'+a.slot]||[]).length?`${button('Rensa sparade tillägg','clearAddons','sm ghost')}<p class="ux-subtle">Sparade: ${(model.addons[model.planId+'::'+a.slot]||[]).map(fid=>esc(FAM[fid]?.name||fid)).join(', ')}</p>`:''}</div></details>`}
  <details class="ux-panel" ${uxAttr('workout-notes',!!a.notes)}><summary><div class="grow"><strong>Anteckningar</strong>${a.notes?'<div class="ux-subtle">Anteckning finns</div>':''}</div></summary><div class="ux-panel-body">${label('Egna anteckningar',`<textarea rows="3" data-input="sessionNotes" placeholder="Valfritt">${esc(a.notes)}</textarea>`)}</div></details>
  <div class="ux-footer-controls" role="group" aria-label="Passåtgärder">${setup?button('Starta pass','beginWorkout','primary full ux-footer-primary'):bsTrackable(a)&&!bsAllExercisesFinished(a)?button(tlSettings.language==='en'?'Pause workout':'Pausa pass','bsPauseWorkout','primary full ux-footer-primary'):button(a.kind==='edit'?'Spara ändringar':tlSettings.language==='en'?'Save completed workout':'Spara avslutat pass','finish','primary full ux-footer-primary')}${bsTrackable(a)?bsAllExercisesFinished(a)?button(tlSettings.language==='en'?'Pause workout':'Pausa pass','bsPauseWorkout','ghost full ux-footer-secondary'):button(tlSettings.language==='en'?'Save completed workout':'Spara avslutat pass','finish','ghost full ux-footer-secondary'):button(setup?(tlSettings.language==='en'?'Save & return Home':'Spara och gå till Hem'):(tlSettings.language==='en'?'Back to Home':'Till Hem'),'leaveWorkout','ghost full ux-footer-secondary')}<div class="ux-footer-cancel-row">${button(a.kind==='edit'?'Avbryt redigering':a.kind==='retro'?'Avbryt efterregistrering':setup?'Avbryt förberedelserna':'Avbryt pass','askDiscard','danger full ux-footer-cancel')}</div></div>`);
@@ -6096,6 +6135,10 @@ document.addEventListener('pointerdown',onTlMusclePointerDown,true);
 document.addEventListener('pointercancel',onTlMusclePointerCancel,true);
 document.addEventListener('pointerup',onTlMusclePointerUp,true);
 root.addEventListener('pointerdown',beginOrderDrag);
+root.addEventListener('pointerdown',lpDown);
+root.addEventListener('pointermove',lpMove);
+root.addEventListener('pointerup',lpCancel);
+root.addEventListener('pointercancel',lpCancel);
 root.addEventListener('pointermove',moveOrderDrag);
 root.addEventListener('pointerup',ev=>tlGuardAction(()=>{if(orderDrag&&ev.pointerId===orderDrag.pointerId)finishOrderDrag(true);}));
 root.addEventListener('pointercancel',ev=>{if(orderDrag&&ev.pointerId===orderDrag.pointerId)finishOrderDrag(false);});
