@@ -858,9 +858,9 @@ html[data-tl-appearance="jeran-light"] .tlm-panel{--tlm-active-fill:#E9CFB5;--tl
 .tlm-panel .tlm-connector .tlm-axis{transition:none}
 }
 /* A quiet, optional next-session Double Tap decision, never a set lock. */
-.tl-progression-advice{border:1px solid var(--line);border-left:3px solid var(--lime);border-radius:var(--button-radius);padding:12px;margin-top:12px;background:var(--pane);display:grid;gap:8px}
-.tl-progression-advice strong{font-size:13px;line-height:1.3}
-.tl-progression-advice p{font-size:12px;line-height:1.4;color:var(--muted);margin:0}
+.tl-progression-advice,.bs-all-done{border:1px solid var(--line);border-left:3px solid var(--lime);border-radius:var(--button-radius);padding:12px;margin-top:12px;background:var(--pane);display:grid;gap:8px}
+.tl-progression-advice strong,.bs-all-done strong{font-size:13px;line-height:1.3}
+.tl-progression-advice p,.bs-all-done p{font-size:12px;line-height:1.4;color:var(--muted);margin:0}
 .tl-progression-actions{display:flex;gap:8px;flex-wrap:wrap}
 .tl-progression-actions button{flex:1 1 150px;min-height:40px}
 .tl-progression-plan{font-size:12px;line-height:1.4;padding:8px 12px;background:var(--pane);border:1px solid var(--line);border-radius:var(--button-radius);margin:8px 0}
@@ -1653,7 +1653,7 @@ html[data-tl-appearance] .hist-day.has-workout .day-number,html[data-tl-appearan
 .hist-day{justify-content:center}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.23'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.25'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2212,9 +2212,9 @@ function validBackupData(data){
  if(data.progressionDecisions!==undefined){
   if(!plain(data.progressionDecisions)||Object.keys(data.progressionDecisions).length>100)return false;
   for(const [fid,p] of Object.entries(data.progressionDecisions)){
-   if(!tlValidProgressionKey(fid)||!plain(p)||!['freeze','progress'].includes(p.type)||!validVariantIndex((tlPullBase(fid)||fid),p.from))return false;
+   if(!tlValidProgressionKey(fid)||!plain(p)||!['freeze','progress','easier','harder'].includes(p.type)||!validVariantIndex((tlPullBase(fid)||fid),p.from))return false;
    if(p.type==='progress'&&!validVariantIndex((tlPullBase(fid)||fid),p.to))return false;
-   if(p.type==='freeze'&&p.to!==undefined)return false;
+   if((p.type==='freeze'||p.type==='easier'||p.type==='harder')&&p.to!==undefined)return false;
    if(p.rememberedBefore!==undefined&&!validVariantIndex((tlPullBase(fid)||fid),p.rememberedBefore))return false;
   }
  }
@@ -2732,6 +2732,7 @@ function afterCompleted(e,i){
    return;
   }
   a.flowNextNotice='Alla registrerade set klara';
+  if(bsAllExercisesFinished(a)){openExerciseId=null;a.flowFocusId=null;return;}
  }
  openExerciseId=e.id;a.flowFocusId=e.id;
 }
@@ -3029,6 +3030,13 @@ function bsPaused(a){return bsTrackable(a)&&!!a.timeTracking&&a.timeTracking.run
 // Action priority reflects work-set completion, never elapsed time.
 // Use the same completion criterion as exercise auto-advance (including sides).
 function bsAllExercisesFinished(a){return !!a?.entries?.length&&a.entries.every(tlExerciseFinished);}
+function tlAllDoneBanner(a,show){
+ if(!show||!a||a.phase!=='active'||['edit','retro'].includes(a.kind)||!bsAllExercisesFinished(a))return '';
+ const r=tlRepRange(),names=list=>list.map(e=>FAM[e.fid]?.name).filter(Boolean).join(', ');
+ const up=r?a.entries.filter(e=>tlWorkAtTarget(e)):[],down=r?a.entries.filter(e=>tlWorkBelowRange(e)):[];
+ const note=(up.length?`<p>Övre gränsen (${r[1]}) nådd i båda seten: ${esc(names(up))}.</p>`:'')+(down.length?`<p>Under ${r[0]} repetitioner i något set: ${esc(names(down))}.</p>`:'')+(up.length||down.length?'<p>Öppna övningen för att planera nästa steg.</p>':'');
+ return `<section class="bs-all-done" role="status"><strong>Passet är klart</strong><p>Alla övningar är genomförda. Spara passet längst ned. Vill du göra fler set öppnar du övningen och lägger till ett set.</p>${note}</section>`;
+}
 
 function bsClockMs(a,t=Date.now()){
  if(!a)return 0;
@@ -3449,7 +3457,7 @@ function sameLoad(a){const load=x=>String(x.load??'').trim()===''?0:Number(Strin
 function sideNeedsRetest(e,k){const a=sideWorking(e,k);return sameLoad(a)&&Number(a[1][k])>Number(a[0][k]);}
 function needsRetest(e){return !e.sides&&sideNeedsRetest(e,'a')}
 function performanceMessage(e){
- const analyse=(k)=>{const a=sideWorking(e,k);if(a.length!==2)return '';if(!sameLoad(a))return 'Olika belastning – ingen jämförelse.';return Number(a[1][k])>Number(a[0][k])?'Set 2 högre – se över uppvärmningen.':Number(a[1][k])<Number(a[0][k])?'Backfilling – arbeta upp set 2.':'Samma resultat i båda seten.'};
+ const analyse=(k)=>{const a=sideWorking(e,k);if(a.length!==2)return '';if(!sameLoad(a))return 'Olika belastning – ingen jämförelse.';return Number(a[1][k])>Number(a[0][k])?'Set 2 högre – se över uppvärmningen.':Number(a[1][k])<Number(a[0][k])?'Set 2 lägre än set 1 – bygg upp set 2 till nästa pass.':'Samma resultat i båda seten.'};
  if(e.sides){const l=analyse('a'),r=analyse('b');return [l&&'<div class="side-feedback-row"><strong>Vänster</strong><span>'+esc(l)+'</span></div>',r&&'<div class="side-feedback-row"><strong>Höger</strong><span>'+esc(r)+'</span></div>'].filter(Boolean).join('')}
  return analyse('a');
 }
@@ -3725,34 +3733,61 @@ function tlProposedVariant(e){
  const proposed=TL_NEXT_VARIANT[e.fid]?.[String(e.variant)];
  return Number.isInteger(proposed)&&proposed>=0&&FAM[e.fid]?.variants?.[proposed]?proposed:null;
 }
+// Rep range per phase (book: phases 1–2 15–20, 3–4 8–12, 5 8–20; without phase the book's general rule 8–20; phase 6 is freestyle: no hints).
+function tlRepRange(){const ph=model?.phase;if(ph===6)return null;return({1:[15,20],2:[15,20],3:[8,12],4:[8,12],5:[8,20]})[ph]||[8,20];}
+function tlEligibleForHints(e){return !!e&&e.unit==='reps'&&e.fid!=='BS-EX-017'&&e.variant!==''&&tab==='workout'&&!!d()&&d().phase==='active';}
+// Work sets below the lower limit of the rep range (null if none or not finished).
+function tlWorkBelowRange(e){
+ const r=tlRepRange();if(!r||!tlEligibleForHints(e))return null;
+ const lo=r[0],idx=new Set();let finished=true;
+ for(const k of (e.sides?['a','b']:['a'])){
+  const work=e.sets.filter(s=>sideRole(s,k)==='work');
+  if(work.length<2)finished=false;
+  work.forEach((x,i)=>{if(!x.done){finished=false;return;}const raw=String(x[k]).trim(),v=Number(raw);if(raw!==''&&Number.isFinite(v)&&v<lo)idx.add(i+1);});
+ }
+ return finished&&idx.size?[...idx].sort((x,y)=>x-y):null;
+}
 function tlWorkAtTarget(e){
- if(!e||e.unit!=='reps'||e.fid==='BS-EX-017'||e.variant===''||tab!=='workout'||!d()||d().phase!=='active')return false;
+ const range=tlRepRange();if(!range||!tlEligibleForHints(e))return false;
+ const hi=range[1];
  const sides=e.sides?['a','b']:['a'];
  return sides.every(k=>{
   const all=e.sets.filter(s=>sideRole(s,k)==='work');
   if(all.length!==2||!all.every(s=>s.done))return false;
   if(!sameLoad(all)||all.some(s=>sideFreeze(s,k)))return false;
-  return all.every(s=>Number.isSafeInteger(Number(String(s[k]).trim()))&&Number(s[k])>=15);
+  return all.every(s=>Number.isSafeInteger(Number(String(s[k]).trim()))&&Number(s[k])>=hi);
  });
 }
 function tlProgressionPlanHint(e){
  const p=model.progressionDecisions?.[tlProgressionKey(e)];if(!p)return '';
+ if((p.type==='easier'||p.type==='harder')&&String(p.from)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: ${p.type==='easier'?'lättare':'svårare'} variant</strong> · Välj variant innan du börjar. Inget ändras automatiskt.${button('Välj variant','openExerciseSettings','sm ghost',`data-eid="${esc(e.id)}"`)}${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
  if(p.type==='freeze'&&String(p.from)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: Freeze</strong> · Behåll progressionen och fokusera på teknik och rörelseomfång. Markera F på arbetsset 2 när du genomför det. Freeze är ingen låsning.${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
  if(p.type==='progress'&&String(p.to)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: svårare progression</strong> · ${esc(variantDisplayName(FAM[e.fid],Number(e.variant)))}. Kontrollera att tekniken och nivån känns rätt.${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
  return '';
 }
 function tlProgressionAdvice(e){
  if(tab!=='workout'||!d()||d().phase!=='active')return '';
+ const range=tlRepRange();if(!range)return '';
+ const [lo,hi]=range,decision=model.progressionDecisions?.[tlProgressionKey(e)];
+ const below=tlWorkBelowRange(e);
+ if(below){
+  const which=e.sides?'Minst ett arbetsset':(below.length===1?`Set ${below[0]}`:`Set ${below.join(' och ')}`);
+  const planned=decision?.type==='easier'&&String(decision.from)===String(e.variant);
+  return `<section class="tl-progression-advice" aria-label="Förslag om lättare variant">
+ <strong>${which} landade under ${lo} repetitioner${e.sides?' per sida':''}</strong>
+ <p>Nästa pass: överväg en lättare variant så att du når ${lo}–${hi} repetitioner i båda arbetsseten. Inget ändras automatiskt.</p>
+ ${planned?'<p><strong>Lättare variant är planerad för nästa pass.</strong></p>':''}
+ <div class="tl-progression-actions">${planned?button('Ångra plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`):button('Planera lättare variant','tlChooseEasier','sm primary',`data-eid="${esc(e.id)}"`)}</div></section>`;
+ }
  if(!tlWorkAtTarget(e))return '';
  const n=tlProposedVariant(e),f=FAM[e.fid];
- const suggested=n===null?'Katalogen innehåller flera alternativa varianter. Välj själv en lämplig svårare progression i nästa pass.':`Förslag till nästa pass: ${variantDisplayName(f,n)}.`;
- const decision=model.progressionDecisions?.[tlProgressionKey(e)];
- const choice=decision?.type==='freeze'&&String(decision.from)===String(e.variant)?'Freeze är planerad för nästa pass.':decision?.type==='progress'&&String(decision.from)===String(e.variant)?'Svårare progression är planerad för nästa pass.':'';
+ const suggested=n===null?'Nästa pass: välj en svårare variant i variantväljaren.':`Förslag till nästa pass: ${variantDisplayName(f,n)}.`;
+ const choice=decision?.type==='harder'&&String(decision.from)===String(e.variant)?'Svårare variant är planerad för nästa pass.':decision?.type==='freeze'&&String(decision.from)===String(e.variant)?'Freeze är planerad för nästa pass.':decision?.type==='progress'&&String(decision.from)===String(e.variant)?'Svårare progression är planerad för nästa pass.':'';
  return `<section class="tl-progression-advice" aria-label="Progressionsförslag">
- <strong>Minst 15 repetitioner i båda arbetsseten${e.sides?' per sida':''}!</strong>
- <p>${esc(suggested)} Alternativt: behåll varianten och använd Freeze nästa pass för att förbättra tekniken. Inget ändras automatiskt.</p>
+ <strong>Du nådde ${hi} repetitioner i båda arbetsseten${e.sides?' per sida':''}</strong>
+ <p>${esc(suggested)} ${n===null?'Eller':'Alternativt:'} behåll varianten och använd Freeze nästa pass för att förbättra tekniken. Inget ändras automatiskt.</p>
  ${choice?`<p><strong>${esc(choice)}</strong></p>`:''}
- <div class="tl-progression-actions">${n===null?'':button('Planera nästa progression','tlChooseProgression','sm primary',`data-eid="${esc(e.id)}"`)}${button('Planera Freeze','tlChooseFreeze','sm ghost',`data-eid="${esc(e.id)}"`)}${choice?button('Ångra plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`):''}</div></section>`;
+ <div class="tl-progression-actions">${n===null?(decision?.type==='harder'&&String(decision.from)===String(e.variant)?'':button('Planera svårare variant','tlChooseHarder','sm primary',`data-eid="${esc(e.id)}"`)):button('Planera svårare variant','tlChooseProgression','sm primary',`data-eid="${esc(e.id)}"`)}${button('Planera Freeze','tlChooseFreeze','sm ghost',`data-eid="${esc(e.id)}"`)}${choice?button('Ångra plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`):''}</div></section>`;
 }
 
 // The same existing exercise controls are in a separate bottom sheet.
@@ -4054,7 +4089,7 @@ function workout(){
  ${setup&&missing.length?`<div class="ux-sticky-prompt">Välj Level för ${missing.map(ch=>esc(CHAIN_NAMES[ch])).join(', ')} innan du startar.</div>`:setup?`<div class="ux-head-actions">${button('Starta pass','beginWorkout','primary full')}</div>`:''}
  ${levelControls?`<details class="ux-panel" ${uxAttr('workout-levels',missing.length>0)}><summary><div class="grow"><strong>Träningsomfattning</strong><div class="ux-subtle">${esc(configLabel)}</div></div></summary><div class="ux-panel-body">${levelControls}<p class="ux-subtle">Level väljer antal övningar, inte svårighetsgrad.</p></div></details>`:''}
  <details class="ux-panel" ${uxAttr('workout-options')}><summary><div class="grow"><strong>Passinställningar</strong><div class="ux-subtle">${esc(({straight:'Raka set',superset:'Superset · parvis',circuit:'Cirkel'}[a.format||'straight']))}</div></div></summary><div class="ux-panel-body">${pickerField('Träningsflöde',pickerButton('format',({straight:'Raka set',superset:'Superset · parvis',circuit:'Cirkel'}[a.format||'straight']),'',''))}${a.kind==='custom'?'':`<div class="bs-flow-opt"><label class="row muted small"><input type="checkbox" data-change="rotationEnabled" ${model.rotationEnabled!==false?'checked':''}> Rotera Level 1 och 2 automatiskt</label><p class="ux-flow-note">Gäller kommande schemapass, inte dagens redan öppnade pass. Level 3 ordnas manuellt.</p></div>${a.slot==='full'?`<div class="bs-flow-opt"><label class="row muted small"><input type="checkbox" data-change="groupRotation" ${model.groupRotation===true?'checked':''}> Full-Body: rotera inom huvudkedjor och stödkedjor</label><p class="ux-flow-note">Av: fast bokordning. På: Push, Pull, Squat roterar sinsemellan och Flexion, Extension, Lateral roterar sinsemellan.</p></div>`:''}`}<p class="ux-flow-note">Cirkel: set 1 av alla övningar i Level 1 och 2, sedan varv 2. Level 3 körs efteråt som raka set. Superset: två och två inom leveln. Appen växlar efter Klart och visar autoreglerad vila. Du kan alltid byta övning själv.</p>${a.kind==='custom'?'':`<div class="ux-reset-actions">${button('Återställ level- och övningsordning','resetOrder','ghost sm')}<span class="ux-reset-help">Innan du registrerat set återställs både levels och övningar. Efter registrering kan bara orörda levels interna ordning återställas.</span>${['next','other'].includes(a.kind)?`${button('Återställ hela passet…','askResetWorkout','sm ghost danger')}<span class="ux-reset-help">Börja om från förberedelser. Kräver bekräftelse och tar bort osparade uppgifter i detta pass.</span>`:''}</div>`}</div></details>
- <section class="ux-section"><div class="ux-section-heading"><h2 class="ux-section-title">Övningar</h2><div class="ux-order-head"><span class="ux-subtle" aria-label="Totalt ${a.entries.length} övningar">${a.entries.length}</span></div></div>${isActive&&flowEnabled(a)?`<p class="ux-flow-progress">Level för level · ett set per övning och runda. ${a.flowNextNotice?esc(a.flowNextNotice):'Öppna första övningen för att börja.'}</p>`:''}${tlLevelSequence(a).length>1?`<details class="ux-help bs-order-help" ${uxAttr('help:order')}><summary>Så ändrar du ordningen</summary><div class="ux-help-body"><p class="ux-order-info">Håll in fingret en stund på en <strong>Level-rubrik</strong> tills den lyfts, och dra för att flytta hela leveln. Gör likadant på ett övningskort för att ändra ordningen inom leveln. Level-ordningen gäller dagens pass och låses när du börjar registrera set.</p></div></details>`:''}<div class="ux-exercises">${renderExerciseList(a.entries,setup)}</div></section>
+ <section class="ux-section"><div class="ux-section-heading"><h2 class="ux-section-title">Övningar</h2><div class="ux-order-head"><span class="ux-subtle" aria-label="Totalt ${a.entries.length} övningar">${a.entries.length}</span></div></div>${isActive&&flowEnabled(a)?`<p class="ux-flow-progress">Level för level · ett set per övning och runda. ${a.flowNextNotice?esc(a.flowNextNotice):'Öppna första övningen för att börja.'}</p>`:''}${tlLevelSequence(a).length>1?`<details class="ux-help bs-order-help" ${uxAttr('help:order')}><summary>Så ändrar du ordningen</summary><div class="ux-help-body"><p class="ux-order-info">Håll in fingret en stund på en <strong>Level-rubrik</strong> tills den lyfts, och dra för att flytta hela leveln. Gör likadant på ett övningskort för att ändra ordningen inom leveln. Level-ordningen gäller dagens pass och låses när du börjar registrera set.</p></div></details>`:''}<div class="ux-exercises">${renderExerciseList(a.entries,setup)}</div>${tlAllDoneBanner(a,isActive&&!setup)}</section>
  ${a.kind==='custom'?`<p class="tl-builder-disclaimer">Eget pass · Övningsvalet sparas med detta pass. Passet påverkar inte Beautiful Strengths programrotation.</p>`:`<details class="ux-panel" ${uxAttr('workout-addons')}><summary><strong>+ Lägg till övning</strong></summary><div class="ux-panel-body"><p class="ux-subtle">Komplettera dagens pass med en Level 3-övning.</p>${pickerField('Level 3',pickerButton('addChoice',FAM[addChoice]?.name||'Välj Level 3-övning','','',!addChoice))}<label class="row muted small"><input type="checkbox" data-change="saveAccessory" ${saveAccessory?'checked':''}> Kom ihåg för den här passtypen</label>${button('Lägg till vald övning','appendExercise','primary full')}${(model.addons[model.planId+'::'+a.slot]||[]).length?`${button('Rensa sparade tillägg','clearAddons','sm ghost')}<p class="ux-subtle">Sparade: ${(model.addons[model.planId+'::'+a.slot]||[]).map(fid=>esc(FAM[fid]?.name||fid)).join(', ')}</p>`:''}</div></details>`}
  <details class="ux-panel" ${uxAttr('workout-notes',!!a.notes)}><summary><div class="grow"><strong>Anteckningar</strong>${a.notes?'<div class="ux-subtle">Anteckning finns</div>':''}</div></summary><div class="ux-panel-body">${label('Egna anteckningar',`<textarea rows="3" data-input="sessionNotes" placeholder="Valfritt">${esc(a.notes)}</textarea>`)}</div></details>
  <div class="ux-footer-controls" role="group" aria-label="Passåtgärder">${setup?button('Starta pass','beginWorkout','primary full ux-footer-primary'):bsTrackable(a)&&!bsAllExercisesFinished(a)?button(tlSettings.language==='en'?'Pause workout':'Pausa pass','bsPauseWorkout','primary full ux-footer-primary'):button(a.kind==='edit'?'Spara ändringar':tlSettings.language==='en'?'Save completed workout':'Spara avslutat pass','finish','primary full ux-footer-primary')}${bsTrackable(a)?bsAllExercisesFinished(a)?button(tlSettings.language==='en'?'Pause workout':'Pausa pass','bsPauseWorkout','ghost full ux-footer-secondary'):button(tlSettings.language==='en'?'Save completed workout':'Spara avslutat pass','finish','ghost full ux-footer-secondary'):button(setup?(tlSettings.language==='en'?'Save & return Home':'Spara och gå till Hem'):(tlSettings.language==='en'?'Back to Home':'Till Hem'),'leaveWorkout','ghost full ux-footer-secondary')}<div class="ux-footer-cancel-row">${button(a.kind==='edit'?'Avbryt redigering':a.kind==='retro'?'Avbryt efterregistrering':setup?'Avbryt förberedelserna':'Avbryt pass','askDiscard','danger full ux-footer-cancel')}</div></div>`);
@@ -5453,7 +5488,9 @@ function tlMuscleChange(type,value){
  // Replace only the figure; never change history, date filters, draft or rotation.
  tlChainBodyRefresh();
 }
-function historyEntry(s){const name=s.customName||SLOT_NAME[s.slot]||s.slot;const plan=PLAN[s.planId]||null;const subline=s.kind==='custom'?(tlSettings.language==='en'?'Custom workout':'Eget pass'):plan?.name||(s.kind==='retro'?'Efterregistrerat pass':'Tidigare schema');const n=s.entries.reduce((k,e)=>k+e.sets.filter(x=>x.done).length,0);return `<button class="history-entry" data-act="viewHistory" data-sid="${esc(s.id)}" aria-label="Öppna ${esc(name)}, ${esc(shortDate(tlSessionDate(s)))}, ${n} set"><span class="hist-entry-left"><strong>${esc(name)}</strong><span class="hist-program">${esc(subline)}</span><span class="hist-date">${esc(tlDate(tlSessionDate(s)))}</span>${bsSplitBadge(s)}</span><span class="hist-entry-right"><span class="hist-times">${esc(shortTime(s.started))}–${esc(shortTime(s.finished))}</span><span class="hist-duration">${esc(duration(s))}</span><span class="hist-sets">${n} set</span></span><span class="hist-chevron" aria-hidden="true">${tlIcon('chevron-right')}</span></button>`;}
+function tlFormatLabel(f){const en=tlSettings.language==='en';return ({straight:en?'Straight sets':'Raka set',superset:'Superset',circuit:en?'Circuit':'Cirkel'})[f]||'';}
+function tlSessionFormat(s){return ['edit','retro'].includes(s.kind)?'':tlFormatLabel(s.format);}
+function historyEntry(s){const name=s.customName||SLOT_NAME[s.slot]||s.slot;const plan=PLAN[s.planId]||null;const subline=s.kind==='custom'?(tlSettings.language==='en'?'Custom workout':'Eget pass'):plan?.name||(s.kind==='retro'?'Efterregistrerat pass':'Tidigare schema');const fmtLabel=tlSessionFormat(s);const n=s.entries.reduce((k,e)=>k+e.sets.filter(x=>x.done).length,0);return `<button class="history-entry" data-act="viewHistory" data-sid="${esc(s.id)}" aria-label="Öppna ${esc(name)}, ${esc(shortDate(tlSessionDate(s)))}, ${n} set"><span class="hist-entry-left"><strong>${esc(name)}</strong><span class="hist-program">${esc(subline)}${fmtLabel?esc(' · '+fmtLabel):''}</span><span class="hist-date">${esc(tlDate(tlSessionDate(s)))}</span>${bsSplitBadge(s)}</span><span class="hist-entry-right"><span class="hist-times">${esc(shortTime(s.started))}–${esc(shortTime(s.finished))}</span><span class="hist-duration">${esc(duration(s))}</span><span class="hist-sets">${n} set</span></span><span class="hist-chevron" aria-hidden="true">${tlIcon('chevron-right')}</span></button>`;}
 function historyCalendar(records){const y=historyMonth.getFullYear(),m=historyMonth.getMonth();const title=historyMonth.toLocaleDateString(tlSettings.language==='en'?'en-US':'sv-SE',{month:'long',year:'numeric'});const weekdayAll=tlSettings.language==='en'?['MON','TUE','WED','THU','FRI','SAT','SUN']:['MÅN','TIS','ONS','TOR','FRE','LÖR','SÖN'];const weekday=tlSettings.region==='US'?[weekdayAll[6],...weekdayAll.slice(0,6)]:weekdayAll;const first=new Date(y,m,1);const startOffset=(first.getDay()+(tlSettings.region==='US'?7:6))%7;const days=new Date(y,m+1,0).getDate();const count=Math.ceil((startOffset+days)/7)*7;const byDate={};records.forEach(s=>{const key=localDay(tlSessionDate(s));byDate[key]=(byDate[key]||0)+1});let out=`<div class="calendar-month"><button class="btn hist-month-btn" data-act="historyMonthBack" aria-label="Föregående månad">${tlIcon('chevron-left')}</button><h2>${esc(title.charAt(0).toUpperCase()+title.slice(1))}</h2><button class="btn hist-month-btn" data-act="historyMonthNext" aria-label="Nästa månad">${tlIcon('chevron-right')}</button></div><div class="history-calendar" role="group" aria-label="Träningskalender">${weekday.map(x=>`<span class="hist-weekday">${x}</span>`).join('')}`;
  for(let i=0;i<count;i++){const d=new Date(y,m,1-startOffset+i);const date=localDay(d.toISOString());const num=d.getDate(),other=d.getMonth()!==m,n=byDate[date]||0,today=date===localDay(now());out+=`<button class="hist-day ${other?'outside':''} ${n?'has-workout':''} ${historyDay===date?'selected':''} ${today?'today':''}" data-act="historyPickDay" data-day="${date}" aria-pressed="${historyDay===date}" ${today?'aria-current="date"':''} aria-label="${date}${today?', idag':''}, ${n} pass"><span class="day-number">${num}</span>${n?'<span class="day-dot" aria-hidden="true"></span>':''}</button>`;}
  out+='</div>';if(historyDay){const list=records.filter(s=>localDay(tlSessionDate(s))===historyDay);out+=`<div class="hist-day-results"><div class="row between wrap"><strong>${esc(new Date(historyDay+'T12:00:00').toLocaleDateString(tlSettings.language==='en'?'en-US':'sv-SE',{day:'numeric',month:'long',year:'numeric'}))}</strong><button class="btn sm ghost" data-act="historyClearDay">Visa hela månaden</button></div>${list.length?list.map(historyEntry).join(''):'<div class="empty">Inga pass registrerade denna dag.</div>'}</div>`;}return out;
@@ -5496,7 +5533,7 @@ function bsHistorySetCard(e,x,i){
  if(!e.sides&&x.role==='warmup')extra.push(lang?'Warm-up':'Uppvärmning');
  return `<div class="bs-history-set ${x.done?'is-done':''}"><strong class="bs-history-set-head">${status} ${esc(head)}</strong><div class="bs-history-set-values">${lines.join('')}</div>${extra.length?`<span class="bs-history-set-extra">${extra.join(' · ')}</span>`:''}</div>`;
 }
-function historyDetail(){const s=model.sessions.find(x=>x.id===viewSessionId);if(!s){viewSessionId=null;return historyScreen()}let ex=s.entries.map(e=>{let f=FAM[e.fid],v=(e.variant!==''&&e.variant!==null&&e.variant!==undefined)?f?.variants[Number(e.variant)]:null;return `<div class="session-summary"${f&&CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''}><div class="row between"><strong>${esc(f?.name||e.fid)}</strong><span class="tag quiet">Level ${f?.level||'?'}</span></div><div class="muted small">${esc(v?variantDisplayName(f,Number(e.variant)):'Ingen variant noterad')} · ${esc(e.unit==='sec'?'sekunder':'reps')}${esc(tlPullModSummary(e))}</div>${e.fid==='BS-EX-002'&&e.modifiers?`<div class="muted small">${esc(diveModsText(e))}</div>`:''}${tlElevationNote(e)?`<div class="muted small">${esc(tlElevationNote(e))}</div>`:''}<div class="bs-history-sets">${e.sets.map((x,i)=>bsHistorySetCard(e,x,i)).join('')}</div></div>`}).join('');chrome(`<div class="eyebrow" style="margin-top:var(--space-2)">Sparat pass</div><h1 class="h1">${esc(s.customName||SLOT_NAME[s.slot]||s.slot)}</h1><p class="lede">${shortDate(tlSessionDate(s))} · ${shortTime(s.started)}–${shortTime(s.finished)}<span class="history-detail-duration">${s.timeTracking?(tlSettings.language==='en'?'Training time':'Träningstid'):(tlSettings.language==='en'?'Workout duration':'Total passtid')} <strong>${esc(duration(s))}</strong></span></p><div class="card">${ex||'<p class="muted">Inga registrerade övningar.</p>'}${bsBlocksMarkup(s)}${s.format?`<div class="source">Setformat: ${esc({straight:'Raka set',superset:'Superset · parvis',circuit:'Cirkel'}[s.format]||s.format)}</div>`:''}${s.notes?`<div class="note">${esc(s.notes)}</div>`:''}</div><div class="history-detail-actions">${button('Redigera pass','editSaved','ghost')}${button('Radera pass','askDeleteSession','danger')}</div>`)}
+function historyDetail(){const s=model.sessions.find(x=>x.id===viewSessionId);if(!s){viewSessionId=null;return historyScreen()}let ex=s.entries.map(e=>{let f=FAM[e.fid],v=(e.variant!==''&&e.variant!==null&&e.variant!==undefined)?f?.variants[Number(e.variant)]:null;return `<div class="session-summary"${f&&CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''}><div class="row between"><strong>${esc(f?.name||e.fid)}</strong><span class="tag quiet">Level ${f?.level||'?'}</span></div><div class="muted small">${esc(v?variantDisplayName(f,Number(e.variant)):'Ingen variant noterad')} · ${esc(e.unit==='sec'?'sekunder':'reps')}${esc(tlPullModSummary(e))}</div>${e.fid==='BS-EX-002'&&e.modifiers?`<div class="muted small">${esc(diveModsText(e))}</div>`:''}${tlElevationNote(e)?`<div class="muted small">${esc(tlElevationNote(e))}</div>`:''}<div class="bs-history-sets">${e.sets.map((x,i)=>bsHistorySetCard(e,x,i)).join('')}</div></div>`}).join('');chrome(`<div class="eyebrow" style="margin-top:var(--space-2)">Sparat pass</div><h1 class="h1">${esc(s.customName||SLOT_NAME[s.slot]||s.slot)}</h1><p class="lede">${shortDate(tlSessionDate(s))} · ${shortTime(s.started)}–${shortTime(s.finished)}${tlSessionFormat(s)?` · ${esc(tlSessionFormat(s))}`:''}<span class="history-detail-duration">${s.timeTracking?(tlSettings.language==='en'?'Training time':'Träningstid'):(tlSettings.language==='en'?'Workout duration':'Total passtid')} <strong>${esc(duration(s))}</strong></span></p><div class="card">${ex||'<p class="muted">Inga registrerade övningar.</p>'}${bsBlocksMarkup(s)}${s.notes?`<div class="note">${esc(s.notes)}</div>`:''}</div><div class="history-detail-actions">${button('Redigera pass','editSaved','ghost')}${button('Radera pass','askDeleteSession','danger')}</div>`)}
 // Custom workout builder, separate from Beautiful Strength plan rotation.
 let builderPickFid='';
 function tlBlankCustomBuilder(){return {id:id(),name:'',format:'straight',items:[]};}
@@ -5802,6 +5839,7 @@ if(mode==='level'){updateLevels(t.dataset.chain,t.value);save();return render()}
  }
  save();render();
  if(mode==='done'&&t.checked&&tab==='workout'&&d()?.phase==='active'&&openExerciseId&&openExerciseId!==e.id){scrollToFlowFocus();}
+ if(mode==='done'&&t.checked&&tab==='workout'&&d()?.phase==='active'&&!openExerciseId&&bsAllExercisesFinished(d())){requestAnimationFrame(()=>root.querySelector('.bs-all-done')?.scrollIntoView({block:'center',behavior:'smooth'}));}
   return;
 }}
 function onInput(t){if(t.dataset.input==='customBuilderName'){if(model.customBuilder){model.customBuilder.name=t.value;save();}return;}if(t.id==='catSearch'){filter=t.value;let a=document.activeElement?.selectionStart;render();const search=document.getElementById('catSearch');if(search){search.focus();try{search.setSelectionRange(a,a)}catch(e){}}return}if(t.dataset.input==='sessionNotes'){const a=tab==='historyEdit'?ed():d();if(a){a.notes=t.value;save()}return}if(['a','b','load'].includes(t.dataset.input)){let s=activeSet(t);if(s){if(s.done&&tab!=='historyEdit'){t.value=t.dataset.input==='load'?tlMassFromStorage(s.load):String(s[t.dataset.input]??'');return;}s[t.dataset.input]=t.dataset.input==='load'?tlMassToStorage(t.value):t.value;save();const eid=t.dataset.eid,level=FAM[entryById(eid)?.fid]?.level;if(levelHasRecordedWork(d(),level)){
@@ -5871,6 +5909,7 @@ function finishNow(){
  for(const e of recorded.entries){
   const p=model.progressionDecisions?.[tlProgressionKey(e)];if(!p)continue;
   if(p.type==='progress'&&String(e.variant)===String(p.to)&&e.sets.some(s=>s.done&&sideRole(s,'a')==='work'))delete model.progressionDecisions[tlProgressionKey(e)];
+  if((p.type==='easier'||p.type==='harder')&&String(e.variant)!==String(p.from)&&e.sets.some(s=>s.done&&sideRole(s,'a')==='work'))delete model.progressionDecisions[tlProgressionKey(e)];
   if(p.type==='freeze'&&String(e.variant)===String(p.from)&&e.sets.some((s,i)=>s.done&&(secondWorkSide(e,i,'a')&&sideFreeze(s,'a')||e.sides&&secondWorkSide(e,i,'b')&&sideFreeze(s,'b'))))delete model.progressionDecisions[tlProgressionKey(e)];
  }
  tlSyncRotationFromHistory(model);
@@ -5951,12 +5990,22 @@ function clickAct(t){let a=t.dataset.act;const eid=t.dataset.eid;if(!a)return;
   return;
  }
 
- if(a==='tlChooseProgression'||a==='tlChooseFreeze'||a==='tlClearProgressionPlan'){
+ if(a==='tlChooseProgression'||a==='tlChooseFreeze'||a==='tlClearProgressionPlan'||a==='tlChooseEasier'||a==='tlChooseHarder'){
   if(tab!=='workout'||!d()||d().phase!=='active')return;
   const e=d().entries.find(x=>x.id===eid);if(!e)return;
   model.progressionDecisions??={};
   if(a==='tlClearProgressionPlan'){const key=tlProgressionKey(e),p=model.progressionDecisions[key];const remembered=tlIsPull(e.fid)&&tlPullKey(e)?model.preferences?.pullVariants?.[tlPullPrefKey(e.fid,...(tlPullKey(e)||':').split(':'))]:model.remembered[e.fid];if(p?.type==='progress'&&String(remembered)===String(p.to)){if(tlIsPull(e.fid)&&tlPullKey(e))model.preferences.pullVariants[tlPullPrefKey(e.fid,...tlPullKey(e).split(':'))]=p.rememberedBefore??String(p.from);else model.remembered[e.fid]=p.rememberedBefore??String(p.from);}delete model.progressionDecisions[key];save();render();return toast('Planen borttagen. Tidigare historik är oförändrad.');}
-  if(!tlWorkAtTarget(e))return toast('Färdigställ två arbetsset med minst 15 repetitioner och jämförbar belastning först.');
+  if(a==='tlChooseEasier'){
+   if(!tlWorkBelowRange(e))return toast('Planen kräver två färdiga arbetsset under nedre gränsen.');
+   model.progressionDecisions[tlProgressionKey(e)]={type:'easier',from:String(e.variant)};
+   save();render();return toast('Lättare variant planerad till nästa pass. Dagens set och historiken är oförändrade.');
+  }
+  if(a==='tlChooseHarder'){
+   if(!tlWorkAtTarget(e))return toast('Planen kräver två färdiga arbetsset vid övre gränsen.');
+   model.progressionDecisions[tlProgressionKey(e)]={type:'harder',from:String(e.variant)};
+   save();render();return toast('Svårare variant planerad till nästa pass. Dagens set och historiken är oförändrade.');
+  }
+  if(!tlWorkAtTarget(e))return toast(`Färdigställ två arbetsset med minst ${tlRepRange()?.[1]??20} repetitioner och jämförbar belastning först.`);
   if(a==='tlChooseFreeze'){
    model.progressionDecisions[tlProgressionKey(e)]={type:'freeze',from:String(e.variant)};
    model.remembered[e.fid]=String(e.variant);
