@@ -1647,9 +1647,11 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .hist-day.has-workout .day-number{background:var(--lime);color:var(--limeInk)}
 .hist-day.has-workout .day-dot{display:none}
 html[data-tl-appearance] .hist-day.has-workout .day-number,html[data-tl-appearance] .hist-day.has-workout.selected .day-number,html[data-tl-appearance] .hist-day.has-workout.today .day-number{color:var(--limeInk);font-weight:800}
+
+.hist-day:not(.outside):not(.today):not(.selected),html[data-tl-appearance] .hist-day:not(.outside):not(.today):not(.selected){border-color:color-mix(in srgb,var(--line) 65%,var(--ink))}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.21'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.22'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
