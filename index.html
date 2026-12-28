@@ -1651,9 +1651,12 @@ html[data-tl-appearance] .hist-day.has-workout .day-number,html[data-tl-appearan
 .hist-day:not(.outside):not(.today):not(.selected),html[data-tl-appearance] .hist-day:not(.outside):not(.today):not(.selected){border-color:color-mix(in srgb,var(--line) 65%,var(--ink))}
 
 .hist-day{justify-content:center}
+
+.hist-edit-plan{margin:0 0 12px}
+.hist-edit-plan .tl-progression-actions button{flex:1 1 120px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.31'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.32'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3736,7 +3739,7 @@ function tlProposedVariant(e){
 }
 // Rep range per phase (book: phases 1–2 15–20, 3–4 8–12, 5 8–20; without phase the book's general rule 8–20; phase 6 is freestyle: no hints).
 function tlRepRange(){const ph=model?.phase;if(ph===6)return null;return({1:[15,20],2:[15,20],3:[8,12],4:[8,12],5:[8,20]})[ph]||[8,20];}
-function tlEligibleForHints(e){return !!e&&e.unit==='reps'&&e.fid!=='BS-EX-017'&&e.variant!==''&&tab==='workout'&&!!d()&&d().phase==='active';}
+function tlEligibleForHints(e){return !!e&&e.unit==='reps'&&e.fid!=='BS-EX-017'&&e.variant!==''&&((tab==='workout'&&!!d()&&d().phase==='active')||(tab==='historyEdit'&&!!ed()));}
 // Work sets below the lower limit of the rep range (null if none or not finished).
 function tlWorkBelowRange(e){
  const r=tlRepRange();if(!r||!tlEligibleForHints(e))return null;
@@ -3781,6 +3784,24 @@ function tlProgressionPlanHint(e){
  if(p.type==='freeze'&&String(p.from)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: Freeze</strong> · Behåll variant, reps och motstånd. Fokusera på teknik, kontroll och rörelseomfång.${p.held?` Sikta på samma siffror: ${esc(p.held)}.`:''} Markera F på arbetsset 2 när du genomför det. Freeze är ingen låsning.${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
  if(p.type==='progress'&&String(p.to)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: svårare progression</strong> · ${esc(variantDisplayName(FAM[e.fid],Number(e.variant)))}. Kontrollera att tekniken och nivån känns rätt.${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
  return '';
+}
+// Plan for the next workout, made while editing a saved workout (History → Edit). Easier/harder are always available; Freeze only for equal numbers (book: Double Tap scenario 2).
+function tlEditPlanBox(e){
+ if(tab!=='historyEdit'||!ed()||!tlRepRange()&&e.unit==='reps')return '';
+ if(e.variant===''||e.variant==null||e.fid==='BS-EX-017'||!e.sets.some(x=>x.done&&sideRole(x,'a')==='work'))return '';
+ const p=model.progressionDecisions?.[tlProgressionKey(e)];
+ const mine=p&&String(p.from)===String(e.variant)&&['easier','harder','freeze'].includes(p.type)?p:null;
+ const range=tlRepRange(),below=tlWorkBelowRange(e),equal=tlEqualWork(e)&&!below;
+ let why='Välj vad övningen ska göra nästa pass.';
+ if(range&&below)why=`Set ${below.join(' och ')} landade under ${range[0]} repetitioner.`;
+ else if(range&&tlWorkAtTarget(e))why=`Du nådde ${range[1]} repetitioner i båda arbetsseten.`;
+ else if(equal)why='Lika många repetitioner i båda arbetsseten.';
+ const eid=`data-eid="${esc(e.id)}"`;
+ if(mine){
+  const label=mine.type==='easier'?'Lättare variant':mine.type==='harder'?'Svårare variant':'Freeze';
+  return `<section class="tl-progression-advice hist-edit-plan" aria-label="Planera till nästa pass"><strong>Planerat till nästa pass: ${label}</strong><p>${esc(why)} Inget ändras automatiskt.</p><div class="tl-progression-actions">${button('Ta bort plan','editPlanClear','sm ghost',eid)}</div></section>`;
+ }
+ return `<section class="tl-progression-advice hist-edit-plan" aria-label="Planera till nästa pass"><strong>Planera till nästa pass</strong><p>${esc(why)} Inget ändras automatiskt.</p><div class="tl-progression-actions">${button('Lättare variant','editPlanEasier','sm ghost',eid)}${button('Svårare variant','editPlanHarder','sm ghost',eid)}${equal?button('Freeze','editPlanFreeze','sm ghost',eid):''}</div></section>`;
 }
 function tlProgressionAdvice(e){
  if(tab!=='workout'||!d()||d().phase!=='active')return '';
@@ -4052,6 +4073,7 @@ function historyEditView(){
   return `${i===0||FAM[a.entries[i-1].fid]?.level!==f?.level?`<h3 class="hist-edit-level"${(()=>{const ch=[...new Set(a.entries.filter(x=>FAM[x.fid]?.level===f?.level).map(x=>FAM[x.fid]?.chain))];return ch.length===1&&CHAIN_NAMES[ch[0]]?` data-chain="${ch[0]}"`:''})()}>LEVEL ${esc(String(f?.level||'?'))}</h3>`:''}
  <details class="hist-edit-entry"${f&&CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''} ${uxAttr('history-edit:'+e.id,false)}><summary><span class="grow"><span class="hist-edit-name">${esc(name)}</span><span class="hist-edit-excerpt">${activeCount} ${en?(activeCount===1?'completed set':'completed sets'):(activeCount===1?'genomfört set':'genomförda set')} · ${settingStatus}</span></span></summary>
  <div class="hist-edit-body"><details class="hist-edit-config" ${uxAttr('history-edit-config:'+e.id,!selected||hasUnspecifiedPull)}><summary><span class="hist-edit-config-label">${en?'Execution':'Utförande'}</span><span class="hist-edit-config-description">${en?'Variation, equipment, grip':'Variant, redskap, grepp'}</span></summary><div class="hist-edit-config-content">${choice}${tlIsPull(e.fid)?tlPullChooserFields(e,true):''}${tlElevationField(e)}</div></details><div class="hist-edit-sets">${e.sets.map((s,j)=>editSetRow(e,s,j)).join('')}</div>
+ ${tlEditPlanBox(e)}
  ${button('+ Lägg till set','editAddSet','sm ghost hist-edit-add',`data-eid="${esc(e.id)}"`)}
  </div></details>`;
  }).join('');
@@ -6122,6 +6144,20 @@ function clickAct(t){let a=t.dataset.act;const eid=t.dataset.eid;if(!a)return;
   return;
  }
  if(a==='addSet'){let e=entryById(eid);if(e&&e.sets.length<10){e.sets.push(makeSet());save();render()}return}if(a==='dropSet'){let e=entryById(eid);if(e&&e.sets.length>2){const x=e.sets.at(-1);if(x.done||hasFreeze(x)||String(x.a).trim()!==''||String(x.b).trim()!==''||String(x.load??'').trim()!==''){modal={title:'Ta bort ifyllt set?',message:'Det sista setet innehåller registrerade uppgifter och kommer att tas bort ur det här passet.',ok:'Ta bort set',go:'dropFilledSet',eid};return render()}e.sets.pop();save();render()}return}
+ if(a==='editPlanEasier'||a==='editPlanHarder'||a==='editPlanFreeze'||a==='editPlanClear'){
+  if(tab!=='historyEdit'||!ed())return;
+  const e=entryById(eid);if(!e)return;
+  model.progressionDecisions??={};const key=tlProgressionKey(e);
+  if(a==='editPlanClear'){delete model.progressionDecisions[key];save();return render();}
+  if(a==='editPlanFreeze'){
+   if(!(tlEqualWork(e)&&!tlWorkBelowRange(e)))return toast('Freeze planeras när båda arbetsseten är klara med lika många repetitioner.');
+   model.progressionDecisions[key]={type:'freeze',from:String(e.variant),held:tlHeldNumbers(e)};
+   save();render();return toast('Freeze planerad till nästa pass.');
+  }
+  const type=a==='editPlanEasier'?'easier':'harder';
+  model.progressionDecisions[key]={type,from:String(e.variant)};
+  save();render();return toast(`${type==='easier'?'Lättare':'Svårare'} variant planerad till nästa pass.`);
+ }
  if(a==='editAddSet'){
   if(tab!=='historyEdit'||!ed())return;
   const e=entryById(eid);if(!e||e.sets.length>=10)return toast('Högst 10 set per övning.');
