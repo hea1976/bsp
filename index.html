@@ -1643,12 +1643,13 @@ html[data-tl-appearance="linen"]{--muscle-primary:var(--lime);--muscle-outline-p
 .bs-date-clear{width:100%;margin-top:8px}
 
 /* 0.18.20: days with a saved workout show the date number in a filled circle (the small dot is no longer used). */
-.hist-day.has-workout .day-number{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--limeInk)}
+.hist-day .day-number{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%}
+.hist-day.has-workout .day-number{background:var(--lime);color:var(--limeInk)}
 .hist-day.has-workout .day-dot{display:none}
 html[data-tl-appearance] .hist-day.has-workout .day-number,html[data-tl-appearance] .hist-day.has-workout.selected .day-number,html[data-tl-appearance] .hist-day.has-workout.today .day-number{color:var(--limeInk);font-weight:800}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.20'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.21'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
