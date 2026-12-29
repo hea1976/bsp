@@ -1654,10 +1654,9 @@ html[data-tl-appearance] .hist-day.has-workout .day-number,html[data-tl-appearan
 
 .hist-edit-plan{margin:0 0 12px}
 .hist-edit-plan .tl-progression-actions button{flex:1 1 120px}
-.tl-hold-note{margin:4px 0 0}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.33'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.34'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2470,7 +2469,6 @@ function toast(t){const old=document.querySelector('.toast');if(old)old.remove()
 function exFamily(id){return FAM[id]}
 // BS 2.0: 5–10 s x 2–3 holds belongs to the Prep work isometrics only. Working holds are "for time": one hold per set, no fixed time in the book.
 const TL_HOLD_NOTE_SV='En hållning per set. Boken anger ingen fast tid.';
-function tlHoldNote(e){const f=FAM[e.fid];if(!f||e.unit!=='sec'||!isCur(f))return '';const en=tlSettings.language==='en';return `<div class="ux-subtle tl-hold-note">${en?'One hold per set. The book gives no fixed time.':TL_HOLD_NOTE_SV}</div>`;}
 function goal(f,unit){if(unit==='sec')return isCur(f)?TL_HOLD_NOTE_SV:'Tid – ingen fast sekundersgräns i boken';if(f.id==='BS-EX-017'||f.id==='BS2-EX-009')return '3, 6 eller 9 reps · explosivt, ej till djup utmattning';if(f.id==='BS2-EX-010')return 'Arbetsmål: 6–8 reps är vanligt, 10–15 är högt. Nära failure, enligt boken.';if(isCur(f)&&f.level===3&&!TL_PHASES[model?.phase]?.reps)return 'Arbetsmål: cirka 8–15 reps som avslutare, enligt boken.';const ph=TL_PHASES[model?.phase];if(ph?.reps&&isCur(f))return `Arbetsmål (fas ${model.phase}): ${ph.reps} reps, nära failure, enligt boken.`;return 'Arbetsmål: 8–20 reps, nära failure, enligt boken.'}
 function unitDefault(f){return ['BS-EX-022','BS-EX-025','BS-EX-026','BS2-EX-006','BS2-EX-011','BS2-EX-025','BS2-EX-026'].includes(f.id)?'sec':'reps'}
 function supportsExternalLoad(e){return !!e&&!!FAM[e.fid]}
@@ -3917,7 +3915,7 @@ function entryHTML(e,setup=false){
   ? `Välj progression / variant${tlPullChoice(e)?` · ${esc(tlPullLabels(e))}`:''} · ${shortUnit}`
   : `${esc(summary)} · ${shortUnit}`;
  return `<details class="card ux-exercise bs-exercise-compact${setBody?'':' bs-no-body'}${setup?' bs-setup-card':''}${tlWorksetDone(e)?' bs-ex-done':''}" data-entry="${e.id}" data-exercise-id="${e.id}"${CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''} ${openExerciseId===e.id?'open':''}>
- <summary class="ex-head"><div class="grow">${e.manual?'<span class="eyebrow">TILLÄGG</span>':''}<div class="ex-name">${esc(f.name)}</div><div class="ux-selected bs-selected-tap ${chosen?'':'missing'}">${selectedLine}</div>${tlHoldNote(e)}<div class="bs-exercise-progress">${tlWorksetBadge(e)}</div>${tlElevationNote(e)?`<div class="bs-elevation-compact">${esc(tlElevationNote(e))}</div>`:''}${tlPrepPreviousPerformance(e)}</div></summary>
+ <summary class="ex-head"><div class="grow">${e.manual?'<span class="eyebrow">TILLÄGG</span>':''}<div class="ex-name">${esc(f.name)}</div><div class="ux-selected bs-selected-tap ${chosen?'':'missing'}">${selectedLine}</div><div class="bs-exercise-progress">${tlWorksetBadge(e)}</div>${tlElevationNote(e)?`<div class="bs-elevation-compact">${esc(tlElevationNote(e))}</div>`:''}${tlPrepPreviousPerformance(e)}</div></summary>
  <button type="button" class="bs-variant-row${chosen?'':' needs-choice'}" data-act="openExerciseSettings" data-eid="${e.id}" aria-label="${chosen?(en?'Settings for':'Inställningar för'):(en?'Choose variation for':'Välj variant för')} ${esc(f.name)}"><span class="bs-variant-text">${selectedLine}</span><span class="bs-variant-chev" aria-hidden="true">›</span></button>
  ${setBody?`<div class="ux-exercise-body bs-training-only bs-no-toolbar">${setBody}</div>`:''}
 </details>`;
