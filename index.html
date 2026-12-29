@@ -1655,10 +1655,10 @@ html[data-tl-appearance] .hist-day.has-workout .day-number,html[data-tl-appearan
 .hist-edit-plan .tl-progression-actions button{flex:1 1 120px}
 
 /* Versionsrad i headern på alla flikar (0.18.36) */
-.app-version{font-size:12px;letter-spacing:.06em;line-height:1.4;color:var(--muted);margin:0;padding:0 var(--page-inset)}
+.app-version{font-size:12px;letter-spacing:.06em;line-height:1.4;color:var(--muted);margin:0;padding:0 var(--page-inset) 8px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.36'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.37'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
