@@ -1681,9 +1681,11 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .bs-chain-val .bs-chain-line strong{font-weight:800}
 .bs-chain-row .bs-chain-bar.sec-bar{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
 .bs-plan-compact{font-size:12px;line-height:1.4;font-weight:700;color:var(--lime);margin-top:4px}
+.bs-chain-row{min-height:calc(var(--space-6) * 2 + 1px)}
+.bs-exercise-compact .bs-selected-tap .bs-spec{display:block;text-indent:0;margin-top:2px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.42'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.43'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3929,7 +3931,8 @@ function entryHTML(e,setup=false){
  const f=FAM[e.fid];if(!f)return '';
  const msg=performanceMessage(e);
  const chosen=e.variant!==''&&f.variants[Number(e.variant)]?f.variants[Number(e.variant)]:null;
- const summary=(chosen?variantDisplayName(f,Number(e.variant)):(f.id==='BS-EX-010'?'Välj grepp':'Välj progression / variant'))+(tlIsPull(e.fid)&&tlPullChoice(e)?' · '+tlPullLabels(e):'');
+ const capSeg=t=>String(t).split(' · ').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' · ');
+ const summary=chosen?capSeg(variantDisplayName(f,Number(e.variant))):(f.id==='BS-EX-010'?'Välj grepp':'Välj progression / variant');
  // The last saved performance is read-only and visible in the
  // expanded training exercise itself, directly above today's sets.
  const setBody=setup?'':`${restPanel(e)}${e.unit==='sec'?`<div class="card soft stopwatch-panel" data-stopwatch data-eid="${e.id}"><strong>Stoppur</strong><div class="stopwatch-time" data-stopwatch-time aria-live="off">${activeStopwatch?.eid===e.id?stopwatchSeconds():0} s</div><div class="stopwatch-controls">${button('Start','timerStart','primary stopwatch-start',`data-eid="${e.id}" ${activeStopwatch?'disabled':''}`)}${e.sides?`<div class="stopwatch-sides">${bsSideKeys(e).map(k=>button(bsSideLabel(k), 'timerStopSide','',`data-eid="${e.id}" data-side="${k}" ${activeStopwatch?.eid===e.id?'':'disabled'}`)).join('')}</div>`:button('Stoppa och fyll i','timerStop','full',`data-eid="${e.id}" ${activeStopwatch?.eid===e.id?'':'disabled'}`)}${button('Nollställ','timerReset','ghost stopwatch-reset',`data-eid="${e.id}" ${activeStopwatch?.eid===e.id?'':'disabled'}`)}</div></div>`:''}
@@ -3948,8 +3951,8 @@ function entryHTML(e,setup=false){
  // independent BS progression is not. The whole line is marked, as for every exercise.
  const pullMissingProgression=tlIsPull(e.fid)&&!chosen;
  const selectedLine=pullMissingProgression
-  ? `Välj progression / variant${tlPullChoice(e)?` · ${esc(tlPullLabels(e))}`:''} · ${shortUnit}`
-  : `${esc(summary)} · ${shortUnit}`;
+  ? `Välj progression / variant<span class="bs-spec">${tlPullChoice(e)?`${esc(capSeg(tlPullLabels(e)))} · `:''}${capSeg(shortUnit)}</span>`
+  : `${esc(summary)}<span class="bs-spec">${tlIsPull(e.fid)&&tlPullChoice(e)?`${esc(capSeg(tlPullLabels(e)))} · `:''}${capSeg(shortUnit)}</span>`;
  return `<details class="card ux-exercise bs-exercise-compact${setBody?'':' bs-no-body'}${setup?' bs-setup-card':''}${tlWorksetDone(e)?' bs-ex-done':''}" data-entry="${e.id}" data-exercise-id="${e.id}"${CHAIN_NAMES[f.chain]?` data-chain="${f.chain}"`:''} ${openExerciseId===e.id?'open':''}>
  <summary class="ex-head"><div class="grow">${e.manual?'<span class="eyebrow">TILLÄGG</span>':''}<div class="ex-name">${esc(f.name)}</div><div class="ux-selected bs-selected-tap ${chosen?'':'missing'}">${selectedLine}</div><div class="bs-exercise-progress">${tlWorksetBadge(e)}</div>${tlElevationNote(e)?`<div class="bs-elevation-compact">${esc(tlElevationNote(e))}</div>`:''}${tlPlanNote(e)}${tlPrepPreviousPerformance(e)}</div></summary>
  <button type="button" class="bs-variant-row${chosen?'':' needs-choice'}" data-act="openExerciseSettings" data-eid="${e.id}" aria-label="${chosen?(en?'Settings for':'Inställningar för'):(en?'Choose variation for':'Välj variant för')} ${esc(f.name)}"><span class="bs-variant-text">${selectedLine}</span><span class="bs-variant-chev" aria-hidden="true">›</span></button>
