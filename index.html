@@ -1660,7 +1660,7 @@ html[data-tl-appearance] .hist-day.has-workout .day-number,html[data-tl-appearan
 .app-version{font-size:12px;letter-spacing:.06em;line-height:1.4;color:var(--muted);margin:0;padding:0 var(--page-inset) 8px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.38'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.39'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3328,7 +3328,7 @@ function plans(){
  // 0.13.0: recommendation first. Your active plan on top, a recommendation when none is active, the rest collapsed under "Andra scheman".
  const rollingActive=tlRollingNow(),activePlan=model.planId&&!rollingActive?PLAN[model.planId]:null;
  const famActive=TL_PLAN_FAMILY_OF[model.planId];
- const top=rollingActive?`<h2 class="ux-section-title">Ditt schema</h2><div class="ux-plan-list">${planFamilyCard(TL_PLAN_FAMILY_OF.pps3,true)}</div>`:activePlan?`<h2 class="ux-section-title">Ditt schema</h2><div class="ux-plan-list">${famActive?planFamilyCard(famActive,true):planCard(activePlan,true)}</div>`:'';
+ const top=rollingActive?`<h2 class="ux-section-title">Ditt schema</h2><div class="ux-plan-list">${planFamilyCard(TL_PLAN_FAMILY_OF.pps3)}</div>`:activePlan?`<h2 class="ux-section-title">Ditt schema</h2><div class="ux-plan-list">${famActive?planFamilyCard(famActive):planCard(activePlan)}</div>`:'';
  const others=TL_PLAN_FAMILIES.filter(f=>!(rollingActive||activePlan)||f!==(rollingActive?TL_PLAN_FAMILY_OF.pps3:famActive)).map(f=>planFamilyCard(f)).join('');
  chrome(`<div class="ux-page-head"><h1 class="h1">Scheman</h1><p>Ditt aktiva schema ligger överst. Tryck på ett annat schema för detaljer och exempelveckor.</p></div>${model.planId?`<div class="ux-head-actions">${button('Nästa pass','startNext','primary')}${button('Välj annat pass','manualPick','ghost')}</div>`:''}${top}<section class="bs-other-plans"><h2 class="ux-section-title">${top?'Andra scheman':'Välj schema'}</h2><div class="ux-plan-list">${others}</div></section>${phaseCard()}`)}
 // Editorial variant roles, distinct from source descriptions.
