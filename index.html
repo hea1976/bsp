@@ -1660,7 +1660,7 @@ html[data-tl-appearance] .hist-day.has-workout .day-number,html[data-tl-appearan
 .app-version{font-size:12px;letter-spacing:.06em;line-height:1.4;color:var(--muted);margin:0;padding:0 var(--page-inset) 8px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.39'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.40'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -6288,7 +6288,7 @@ root.addEventListener('keydown',ev=>{
 root.addEventListener('change',e=>tlGuardAction(()=>{const t=e.target;if(t.id==='backupFile'){const f=t.files?.[0];if(f)loadBackup(f);t.value='';return}onChange(t);if(t instanceof HTMLSelectElement&&tlPointerUse)[0,120,400].forEach(ms=>setTimeout(()=>{const ae=document.activeElement;if(ae instanceof HTMLSelectElement)ae.blur();},ms));}));
 root.addEventListener('input',e=>tlGuardAction(()=>onInput(e.target)));
 // Weights always show at least one decimal ("78" -> "78,0"), also straight after typing, not only after the next render.
-function tlNormalizeWeightInput(e){const t=e.target;if(!(t instanceof HTMLInputElement)||!t.dataset.input==='load')return;const raw=t.value.trim();if(raw===''||!/^\d+(?:[.,]\d+)?$/.test(raw))return;const shown=tlMassFromStorage(tlMassToStorage(raw));if(shown&&shown!==t.value)t.value=shown;}
+function tlNormalizeWeightInput(e){const t=e.target;if(!(t instanceof HTMLInputElement)||t.dataset.input!=='load')return;const raw=t.value.trim();if(raw===''||!/^\d+(?:[.,]\d+)?$/.test(raw))return;const shown=tlMassFromStorage(tlMassToStorage(raw));if(shown&&shown!==t.value)t.value=shown;}
 root.addEventListener('focusout',tlNormalizeWeightInput);
 root.addEventListener('change',tlNormalizeWeightInput);
 document.documentElement.dataset.tlAppearance=tlSettings.appearance;render();
