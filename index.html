@@ -1685,7 +1685,7 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .bs-exercise-compact .bs-selected-tap .bs-spec{display:block;text-indent:0;margin:2px 0 0 -2px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.46'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.47'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2288,14 +2288,19 @@ function tlRotationResetStack(planId,resets){
  const stack=resets?.[planId];
  return Array.isArray(stack)?stack:[];
 }
+// Plans with the same name and the same slot sequence are the same rotation at a different
+// weekly frequency (Upper/Lower 3, 4 or 6 days). Changing frequency continues the rotation.
+const tlRotationKey=id=>PLAN[id]?PLAN[id].name+'|'+JSON.stringify(PLAN[id].seq):null;
+function tlRotationMates(planId){const k=tlRotationKey(planId);return Object.keys(PLAN).filter(id=>tlRotationKey(id)===k);}
 function tlHistoryRotationCursor(planId,sessions,resets=model?.rotationResets){
  const p=PLAN[planId];
  if(!p||!Array.isArray(sessions))return 0;
- const stack=tlRotationResetStack(planId,resets);
- const excluded=new Set(stack.length?stack[stack.length-1].excludedIds:[]);
+ const mates=new Set(tlRotationMates(planId));
+ const excluded=new Set();
+ for(const id of mates){const stack=tlRotationResetStack(id,resets);if(stack.length)for(const x of stack[stack.length-1].excludedIds)excluded.add(x);}
  let cursor=0;
  for(const s of sessions){
-  if(s?.kind!=='next'||s.planId!==planId||excluded.has(s.id))continue;
+  if(s?.kind!=='next'||!mates.has(s.planId)||excluded.has(s.id))continue;
   if(p.seq.length===1){
    if(s.slot===p.seq[0])cursor++;
    continue;
@@ -2313,12 +2318,12 @@ function tlSyncRotationFromHistory(m){
  const positions={};
  for(const id of Object.keys(PLAN)){
   const cursor=tlHistoryRotationCursor(id,m.sessions,m.rotationResets);
-  if(cursor>0)positions[id]=cursor;
+  if(cursor>0&&m.sessions.some(x=>x?.kind==='next'&&x.planId===id))positions[id]=cursor; // only plans with their own sessions; frequency mates share the position
  }
  m.planCursors=positions; // Derived cache for persistence/inspection only.
- if(PLAN[m.planId])m.cursor=positions[m.planId]||0;
+ if(PLAN[m.planId])m.cursor=tlHistoryRotationCursor(m.planId,m.sessions,m.rotationResets);
  else m.cursor=0;
- if(PLAN[m.pausedPlan?.id])m.pausedPlan.cursor=positions[m.pausedPlan.id]||0;
+ if(PLAN[m.pausedPlan?.id])m.pausedPlan.cursor=tlHistoryRotationCursor(m.pausedPlan.id,m.sessions,m.rotationResets);
 }
 function upgradeSaved(x){if(!validSaved(x))return null;
  const m=asJSON(x);
@@ -3143,13 +3148,14 @@ function tlCanUndoRotationRestart(planId,m=model){
  const stack=tlRotationResetStack(planId,m.rotationResets);
  if(!stack.length)return false;
  const excluded=new Set(stack[stack.length-1].excludedIds);
- return !m.sessions.some(s=>s?.kind==='next'&&s.planId===planId&&!excluded.has(s.id));
+ const mates=new Set(tlRotationMates(planId));
+ return !m.sessions.some(s=>s?.kind==='next'&&mates.has(s.planId)&&!excluded.has(s.id));
 }
 function tlRestartRotation(planId){
  if(!PLAN[planId]||model.planId!==planId||d()||ed())return false;
  if(tlHistoryRotationCursor(planId,model.sessions)===0)return false;
  const stack=tlRotationResetStack(planId,model.rotationResets);
- const excludedIds=model.sessions.filter(s=>s?.kind==='next'&&s.planId===planId).map(s=>s.id);
+ const mates=new Set(tlRotationMates(planId)),excludedIds=model.sessions.filter(s=>s?.kind==='next'&&mates.has(s.planId)).map(s=>s.id);
  model.rotationResets??={};
  model.rotationResets[planId]=[...stack,{at:now(),excludedIds}].slice(-20);
  tlSyncRotationFromHistory(model);
