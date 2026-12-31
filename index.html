@@ -1684,9 +1684,11 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .bs-chain-row{min-height:calc(var(--space-6) * 2 + 1px)}
 .bs-exercise-compact .bs-selected-tap .bs-spec{display:block;text-indent:0;margin:2px 0 0 -2px}
 .set input,.bs-set-row input{font-variant-numeric:tabular-nums}
+.bs-set-freeze{display:grid;gap:var(--space-2);padding:var(--space-1) var(--space-3)}
+.bs-set-freeze .ux-freeze-choice{min-height:44px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.49'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.50'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3515,7 +3517,6 @@ function secondWorkSide(e,i,k){return sideRole(e.sets[i],k)==='work'&&e.sets.sli
 function hasFreeze(s){return !!(s.freeze||s.freezeA||s.freezeB);}
 function tlSetFrozen(e,s,k){return e.sides?sideFreeze(s,k):!!s.freeze;}
 function sideFreeze(s,k){const field=k==='a'?'freezeA':'freezeB';return typeof s[field]==='boolean'?s[field]:!!s.freeze;}
-function freezeCaption(e,s){if(!e.sides)return s.freeze?'Freeze · F':'';const l=sideFreeze(s,'a'),r=sideFreeze(s,'b');return l&&r?'Freeze · båda':l?'Freeze · vänster':r?'Freeze · höger':'';}
 function setFreezeSide(s,k,value){
  // Legacy unilateral sets had one shared freeze flag. Preserve its interpretation
  // for the other side before switching this row to side-specific booleans.
@@ -3560,20 +3561,16 @@ function setHTML(e,s,i,part){
  const side=e.sides,hasExtra=supportsExternalLoad(e);
  const freezeSides=side?['a','b'].filter(k=>secondWorkSide(e,i,k)):[];
  const showFreeze=side?freezeSides.length>0:secondWorkSide(e,i,'a');
- const freezeSummary=freezeCaption(e,s);
  const extraValue=String(s.load??'').trim();
  const sideField=(k,text)=>side&&sideRole(s,k)==='skip'?`<div class="field"><span class="label">${text}</span><div class="ux-skipped">${en?'Not applicable':'Ej aktuellt'}</div></div>`:label(text,`<input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-input="${k}" data-eid="${e.id}" data-index="${i}" ${s.done?'readonly aria-readonly="true"':''} placeholder="${esc(tlPriorHint(e,i,k))}" value="${esc(s[k])}">`);
  const first=side?bsSideKeys(e).map(k=>sideField(k,bsSideLabel(k,en))).join(''):sideField('a',e.unit==='sec'?(en?'Seconds':'Sekunder'):'Reps');
  const isActive=!s.done&&tlCurrentSetIndex(e)===i;
  const extraSubtitle=extraValue?`+${esc(tlMassDisplay(extraValue))}`:(en?'Not added':'Inte angiven');
- const freezeSubtitle=freezeSummary?esc(freezeSummary):(en?'Not marked':'Inte markerad');
- const loadDetail=hasExtra?`<details class="bs-set-option${extraValue?'':' is-empty'}" ${uxAttr('bs-load:'+e.id+':'+i,!!extraValue)}>
+  const loadDetail=hasExtra?`<details class="bs-set-option${extraValue?'':' is-empty'}" ${uxAttr('bs-load:'+e.id+':'+i,!!extraValue)}>
    <summary class="bs-set-option-head"><span class="bs-set-option-copy"><span class="bs-set-option-label">${en?'Additional weight':'Extra vikt'}</span><span class="bs-set-option-value">${extraSubtitle}</span></span><span class="bs-set-option-chevron" aria-hidden="true">⌄</span></summary>
    <div class="bs-set-option-body"><label class="field loadfield"><span class="label">${en?'Weight':'Extra vikt'} (${esc(tlSettings.massUnit)}) · ${en?'optional':'valfritt'}</span><input type="text" inputmode="decimal" autocomplete="off" data-input="load" data-eid="${e.id}" data-index="${i}" ${s.done?'readonly aria-readonly="true"':''} aria-label="${esc(FAM[e.fid].name)} set ${i+1} ${en?'extra weight':'extra vikt'}" placeholder="${en?'e.g. 10 or 12.5':'t.ex. 10 eller 12,5'}" value="${esc(s.load??'')}"></label></div></details>`:'';
  const freezeInputs=showFreeze?(side?`<div class="ux-freeze-group" role="group" aria-label="Freeze (F) ${en?'by side':'per sida'}"><div class="ux-freeze-sides">${bsSideKeys(e).map(k=>freezeSides.includes(k)?`<label class="ux-freeze-choice"><input type="checkbox" data-change="freezeSide" data-side="${k}" data-eid="${e.id}" data-index="${i}" aria-label="Freeze (F) · ${k==='a'?(en?'left':'vänster'):(en?'right':'höger')}" ${sideFreeze(s,k)?'checked':''} ${s.done?'disabled':''}>${k==='a'?(en?'Left':'Vänster'):(en?'Right':'Höger')}</label>`:'<span aria-hidden="true"></span>').join('')}</div></div>`:`<label class="ux-freeze-choice"><input type="checkbox" data-change="freeze" data-eid="${e.id}" data-index="${i}" ${s.freeze?'checked':''} ${s.done?'disabled':''}>Freeze (F)</label>`):'';
- const freezeDetail=showFreeze?`<details class="bs-set-option${freezeSummary?'':' is-empty'}" ${uxAttr('bs-freeze:'+e.id+':'+i,!!freezeSummary)}>
-   <summary class="bs-set-option-head"><span class="bs-set-option-copy"><span class="bs-set-option-label">Freeze</span><span class="bs-set-option-value">${freezeSubtitle}</span></span><span class="bs-set-option-chevron" aria-hidden="true">⌄</span></summary>
-   <div class="bs-set-option-body">${freezeInputs}<p class="ux-freeze-help">${en?'For work set 2: maintain reps/time next workout while refining technique and range of motion. Freeze is a note, not a lock. “Done” locks the set.':'För arbetsset 2: behåll reps/tid nästa gång och förbättra teknik och rörelseomfång. Freeze är en notering, inte en låsning. ”Klart” låser setet.'}</p></div></details>`:'';
+ const freezeDetail=showFreeze?`<div class="bs-set-freeze">${freezeInputs}<p class="ux-freeze-help">${en?'For work set 2: maintain reps/time next workout while refining technique and range of motion. Freeze is a note, not a lock.':'För arbetsset 2: behåll reps/tid nästa gång och förbättra teknik och rörelseomfång. Freeze är en notering, inte en låsning.'}</p></div>`:'';
  if(part==='opts'){
   if(!hasExtra&&!showFreeze)return '';
   return `<div class="bs-set-opt-line"><strong>${esc(activeSetLabel(e,i))}</strong><div class="bs-set-options">${loadDetail}${freezeDetail}</div></div>`;
