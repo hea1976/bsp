@@ -1683,9 +1683,10 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .bs-plan-compact{font-size:12px;line-height:1.4;font-weight:700;color:var(--ink);margin-top:4px}
 .bs-chain-row{min-height:calc(var(--space-6) * 2 + 1px)}
 .bs-exercise-compact .bs-selected-tap .bs-spec{display:block;text-indent:0;margin:2px 0 0 -2px}
+.set input,.bs-set-row input{font-variant-numeric:tabular-nums}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.48'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.49'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
