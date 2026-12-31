@@ -1686,9 +1686,11 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .set input,.bs-set-row input{font-variant-numeric:tabular-nums}
 .bs-set-freeze{display:grid;gap:var(--space-2);padding:var(--space-1) var(--space-3)}
 .bs-set-freeze .ux-freeze-choice{min-height:44px}
+.hist-count-grid{border:1px solid var(--line);border-radius:var(--card-radius);background:var(--card);padding:var(--space-2) 0}
+.hist-count-avg{margin:0;font-size:14px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.50'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.51'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2120,7 +2122,7 @@ const shortTime=s=>tlTime(s);
 // derived from saved sessions only. Never persist these aggregates.
 // Both sides of a unilateral exercise together count as ONE completed work set.
 // Each working side's reps contribute separately; warm-up/skip and timed sets do not.
-function tlWeeklySummary(sessions, referenceDate=new Date()){
+function tlWeeklySummary(sessions, referenceDate=new Date(), allTime=false){
  const ref=referenceDate instanceof Date?referenceDate:new Date(referenceDate);
  const totals={workouts:0,sets:0,reps:0,seconds:0,timedWorkouts:0};
  if(!Number.isFinite(ref.getTime()))return totals;
@@ -2130,7 +2132,7 @@ function tlWeeklySummary(sessions, referenceDate=new Date()){
  const workRole=(set,side)=>set?.[side==='a'?'roleA':'roleB']||set?.role||'work';
  for(const session of Array.isArray(sessions)?sessions:[]){
   const finished=Date.parse(session?.finished),day=Date.parse(tlSessionDate(session));
-  if(!Number.isFinite(finished)||!Number.isFinite(day)||day<start||day>=end)continue;
+  if(!Number.isFinite(finished)||!Number.isFinite(day)||(!allTime&&(day<start||day>=end)))continue;
   totals.workouts++;
   for(const entry of Array.isArray(session.entries)?session.entries:[]){
    for(const set of Array.isArray(entry?.sets)?entry.sets:[]){
@@ -4236,9 +4238,22 @@ function historyCountMarkup(records){
  else if(historyRange==='90'){label=en?'Last 90 days':'Senaste 90 dagarna';dates=win(90);}
  else if(historyRange==='custom'){label=en?'Custom range':'Egen period';dates=span(historyStart,historyEnd);}
  else{label=en?'All dates':'Alla datum';dates=days.length?span(days[0],days[days.length-1]):'';}
- const stats=tlMovementStats(records),sets=TL_MOVEMENT_CHAINS.reduce((n,c)=>n+stats[c].sets,0),n=records.length;
- const main=en?`${n} ${n===1?'workout':'workouts'} · ${sets} ${sets===1?'set':'sets'}`:`${n} pass · ${sets} set`;
- return `<div class="hist-count"><strong class="hist-count-main">${main}</strong><span class="hist-count-range">${esc(dates?`${label} · ${dates}`:label)}</span></div>`;
+ const x=tlWeeklySummary(records,new Date(),true),numbers=tlIntl('NumberFormat',tlSettings.region==='US'?'en-US':'sv-SE');
+ const items=[
+  {key:'workouts',value:x.workouts,label:en?'WORKOUTS':'PASS'},
+  {key:'sets',value:x.sets,label:en?'WORK SETS':'ARBETSSET'},
+  {key:'reps',value:x.reps,label:'REPS'},
+  {key:'time',value:tlWeeklyTime(x),label:en?'DURATION':'PASSTID'}
+ ];
+ const avg=[];
+ if(x.workouts){
+  if(x.timedWorkouts)avg.push(`${Math.round(x.seconds/x.timedWorkouts/60)} min`);
+  avg.push(`${numbers.format(Math.round(x.sets/x.workouts))} ${en?'sets':'set'}`);
+  if(x.reps)avg.push(`${numbers.format(Math.round(x.reps/x.workouts))} reps`);
+ }
+ const avgLine=avg.length?`<p class="hist-count-avg" data-hist-avg>${en?'Average per workout':'Snitt per pass'} · ${avg.join(' · ')}</p>`:'';
+ const note=x.timedWorkouts<x.workouts?`<p class="hist-count-avg">${en?'Workouts without valid start/end times are excluded from the duration.':'Pass utan giltig start- och sluttid ingår inte i passtiden.'}</p>`:'';
+ return `<div class="hist-count"><span class="hist-count-range">${esc(dates?`${label} · ${dates}`:label)}</span><div class="tl-weekly-grid hist-count-grid">${items.map(item=>`<div class="tl-weekly-stat" data-hist-stat="${item.key}"><strong>${typeof item.value==='number'?numbers.format(item.value):item.value}</strong><span>${item.label}</span></div>`).join('')}</div>${avgLine}${note}</div>`;
 }
 function historyRecords(){const limit=(n)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(n-1));return localDay(d.toISOString())};return model.sessions.filter(s=>{const day=localDay(tlSessionDate(s));if(!day)return false;if(historyRange==='30'&&day<limit(30))return false;if(historyRange==='90'&&day<limit(90))return false;if(historyRange==='custom'&&((historyStart&&day<historyStart)||(historyEnd&&day>historyEnd)))return false;return true;}).slice().sort((a,b)=>new Date(tlSessionDate(b))-new Date(tlSessionDate(a)));}
 
