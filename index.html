@@ -1690,7 +1690,7 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .hist-count-avg{margin:0;font-size:14px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.53'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.55'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2514,7 +2514,7 @@ function supportsExternalLoad(e){return !!e&&!!FAM[e.fid]}
 function unilateral(f){return ['BS-EX-009','BS-EX-016','BS-EX-023','BS-EX-024','BS-EX-025','TL-EX-003','BS2-EX-003','BS2-EX-006','BS2-EX-024'].includes(f.id)}
 // Variantstyrd sidindelning (0.16.23): vissa varianter är ensidiga (eller ensidigt betonade) i en annars tvåsidig övning.
 // Lägg till nya fall i tlSidedRules: fid → mönster för variantnamnet. Bara varianter som matchar loggas Vänster/Höger.
-function tlSidedRules(){return {'BS-EX-021':/^(Cross-ankle|Cross-knee|Single-leg)\b/,'BS-EX-018':/^Single-leg\b/,'BS2-EX-005':/^(Single-leg|Seated hip bridge · single)/,'BS2-EX-008':/^Single-arm\b/,'BS2-EX-021':/^(Single-leg|Weighted single-leg)\b/,'BS2-EX-022':/^Single-leg\b/};}
+function tlSidedRules(){return {'BS-EX-021':/^(Cross-ankle|Cross-knee|Single-leg)\b/,'BS-EX-018':/^Single-leg\b/,'BS2-EX-005':/^(Single-leg|Seated hip bridge · single)/,'BS2-EX-008':/^Single-arm\b/,'BS2-EX-021':/^(Single-leg|Weighted single-leg)\b/,'BS2-EX-022':/^Single-leg\b/,'BS2-EX-009':/^Jumping (rear-foot-elevated split squat|hover lunge|step-up)\b/};}
 function tlCanBeSided(f){return !!f&&(unilateral(f)||!!tlSidedRules()[f.id])}
 function tlSided(fid,variant){const f=FAM[fid];if(!f)return false;if(unilateral(f))return true;const re=tlSidedRules()[fid];if(!re||variant===''||variant===null||variant===undefined)return false;const v=f.variants[Number(variant)];return !!(v&&re.test(v.name));}
 // Start-side preferences affect PRESENTATION only. The canonical
@@ -3546,7 +3546,7 @@ function tlPriorHint(e,i,k){
   if(!hit||(hit.differences&&hit.differences.length))return '';
   const vals=hit.x.sets.filter(z=>z.done&&sideRole(z,k)==='work'&&/^\d+$/.test(String(z[k]??'').trim())&&Number(z[k])>0).map(z=>String(Number(z[k])));
   let n=0;for(let j=0;j<i;j++)if(sideRole(e.sets[j],k)==='work')n++;
-  return vals[n]?(e.sides?vals[n]:(tlSettings.language==='en'?'Last ':'Senast ')+vals[n]):'';
+  return vals[n]||'';
  }catch(_){return '';}
 }
 function tlSetHeadHTML(e){
