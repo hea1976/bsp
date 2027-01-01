@@ -1690,7 +1690,7 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .hist-count-avg{margin:0;font-size:14px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.52'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.53'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3521,7 +3521,6 @@ function activeSetLabel(e,i){if(!e.sides)return setLabel(e.sets,i);const left=si
 // Side-specific work numbering survives independent Double Tap reclassification.
 function secondWorkSide(e,i,k){return sideRole(e.sets[i],k)==='work'&&e.sets.slice(0,i+1).filter(z=>sideRole(z,k)==='work').length===2;}
 function hasFreeze(s){return !!(s.freeze||s.freezeA||s.freezeB);}
-function tlSetFrozen(e,s,k){return e.sides?sideFreeze(s,k):!!s.freeze;}
 function sideFreeze(s,k){const field=k==='a'?'freezeA':'freezeB';return typeof s[field]==='boolean'?s[field]:!!s.freeze;}
 function setFreezeSide(s,k,value){
  // Legacy unilateral sets had one shared freeze flag. Preserve its interpretation
@@ -3831,7 +3830,7 @@ function tlPlanNote(e){
 function tlProgressionPlanHint(e){
  const p=model.progressionDecisions?.[tlProgressionKey(e)];if(!p)return '';
  if((p.type==='easier'||p.type==='harder')&&String(p.from)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: ${p.type==='easier'?'lättare':'svårare'} variant</strong> · Välj variant innan du börjar. Inget ändras automatiskt.${button('Välj variant','openExerciseSettings','sm ghost',`data-eid="${esc(e.id)}"`)}${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
- if(p.type==='freeze'&&String(p.from)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: Freeze</strong> · Behåll variant, reps och motstånd. Fokusera på teknik, kontroll och rörelseomfång.${p.held?` Sikta på samma siffror: ${esc(p.held)}.`:''} Markera F på arbetsset 2 när du genomför det. Freeze är ingen låsning.${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
+ if(p.type==='freeze'&&String(p.from)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: Freeze</strong> · Behåll variant, reps och motstånd. Fokusera på teknik, kontroll och rörelseomfång.${p.held?` Sikta på samma siffror: ${esc(p.held)}.`:''} Planen tas bort när arbetsset 2 är klart. F är bara en notering.${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
  if(p.type==='progress'&&String(p.to)===String(e.variant))return `<div class="tl-progression-plan"><strong>Planerat: svårare progression</strong> · ${esc(variantDisplayName(FAM[e.fid],Number(e.variant)))}. Kontrollera att tekniken och nivån känns rätt.${button('Ta bort plan','tlClearProgressionPlan','sm ghost',`data-eid="${esc(e.id)}"`)}</div>`;
  return '';
 }
@@ -3869,7 +3868,7 @@ function tlProgressionAdvice(e){
  }
  if(!tlWorkAtTarget(e)){
   if(!tlEqualWork(e))return '';
-  const frozen=decision?.type==='freeze'&&String(decision.from)===String(e.variant);
+  const frozen=decision?.type==='freeze'&&String(decision.from)===String(e.variant)&&decision.session===d().id;
   return `<section class="tl-progression-advice" aria-label="Freeze">
  <strong>Lika många repetitioner i båda arbetsseten</strong>
  <p>Höll repetitionerna god kvalitet? Om inte kan du planera Freeze: behåll reps och motstånd nästa pass och jobba på tekniken. Inget ändras automatiskt.</p>
@@ -3878,7 +3877,7 @@ function tlProgressionAdvice(e){
  }
  const n=tlProposedVariant(e),f=FAM[e.fid];
  const suggested=n===null?'Nästa pass: välj en svårare variant i variantväljaren.':`Förslag till nästa pass: ${variantDisplayName(f,n)}.`;
- const choice=decision?.type==='harder'&&String(decision.from)===String(e.variant)?'Svårare variant är planerad för nästa pass.':decision?.type==='freeze'&&String(decision.from)===String(e.variant)?'Freeze är planerad för nästa pass.':decision?.type==='progress'&&String(decision.from)===String(e.variant)?'Svårare progression är planerad för nästa pass.':'';
+ const choice=decision?.type==='harder'&&String(decision.from)===String(e.variant)?'Svårare variant är planerad för nästa pass.':decision?.type==='freeze'&&String(decision.from)===String(e.variant)&&decision.session===d().id?'Freeze är planerad för nästa pass.':decision?.type==='progress'&&String(decision.from)===String(e.variant)?'Svårare progression är planerad för nästa pass.':'';
  return `<section class="tl-progression-advice" aria-label="Progressionsförslag">
  <strong>Du nådde ${hi} repetitioner i båda arbetsseten${e.sides?' per sida':''}</strong>
  <p>${esc(suggested)} ${tlEqualWork(e)?`${n===null?'Eller':'Alternativt:'} behåll varianten och använd Freeze nästa pass för att förbättra tekniken. `:''}Inget ändras automatiskt.</p>
@@ -6021,7 +6020,7 @@ function finishNow(){
   const p=model.progressionDecisions?.[tlProgressionKey(e)];if(!p)continue;
   if(p.type==='progress'&&String(e.variant)===String(p.to)&&e.sets.some(s=>s.done&&sideRole(s,'a')==='work'))delete model.progressionDecisions[tlProgressionKey(e)];
   if((p.type==='easier'||p.type==='harder')&&String(e.variant)!==String(p.from)&&e.sets.some(s=>s.done&&sideRole(s,'a')==='work'))delete model.progressionDecisions[tlProgressionKey(e)];
-  if(p.type==='freeze'&&String(e.variant)===String(p.from)&&e.sets.some((s,i)=>s.done&&(secondWorkSide(e,i,'a')&&tlSetFrozen(e,s,'a')||e.sides&&secondWorkSide(e,i,'b')&&sideFreeze(s,'b'))))delete model.progressionDecisions[tlProgressionKey(e)];
+  if(p.type==='freeze'&&String(e.variant)===String(p.from)&&p.session!==recorded.id&&e.sets.some((s,i)=>s.done&&(secondWorkSide(e,i,'a')||e.sides&&secondWorkSide(e,i,'b'))))delete model.progressionDecisions[tlProgressionKey(e)];
  }
  tlSyncRotationFromHistory(model);
  model.draft=null;save();modal=null;tab='history';viewSessionId=recorded.id;render();toast('Pass sparat.');
@@ -6117,9 +6116,9 @@ function clickAct(t){let a=t.dataset.act;const eid=t.dataset.eid;if(!a)return;
    save();render();return toast('Svårare variant planerad till nästa pass. Dagens set och historiken är oförändrade.');
   }
   if(a==='tlChooseFreeze'&&tlEqualWork(e)&&!tlWorkBelowRange(e)){
-   model.progressionDecisions[tlProgressionKey(e)]={type:'freeze',from:String(e.variant),held:tlHeldNumbers(e)};
+   model.progressionDecisions[tlProgressionKey(e)]={type:'freeze',from:String(e.variant),held:tlHeldNumbers(e),session:d().id};
    model.remembered[e.fid]=String(e.variant);
-   save();render();return toast('Freeze planerad till nästa pass. Markera F på arbetsset 2 när det genomförs.');
+   save();render();return toast('Freeze planerad till nästa pass.');
   }
   if(a==='tlChooseFreeze')return toast('Freeze planeras när båda arbetsseten är klara med lika många repetitioner.');
   if(!tlWorkAtTarget(e))return toast(`Färdigställ två arbetsset med minst ${tlRepRange()?.[1]??20} repetitioner och jämförbar belastning först.`);
