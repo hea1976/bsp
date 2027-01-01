@@ -1696,7 +1696,7 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .tl-period-dates{margin:0;padding:0 2px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.60'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.61'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3307,10 +3307,8 @@ function tlChainChart(o){try{const keys=['push','pull','squat','flexion','extens
 // ---- Historik · Översikt (0.18.59): Hem-utseendet (Översikt + Per kedja) för vald period, jämfört med lika lång period närmast före.
 function tlChainRepsOf(list,unit='reps'){const out={};for(const s of list){if(!Array.isArray(s?.entries))continue;for(const e of s.entries){const f=FAM[e.fid];if(!f||!CHAIN_NAMES[f.chain])continue;const r=tlEntryReps(e,unit);if(r>0)out[f.chain]=(out[f.chain]||0)+r;}}return out;}
 function tlDateSpan(a,b){
- const en=tlSettings.language==='en',lang=en?'en-GB':'sv-SE',thisYear=new Date().getFullYear();
- // År visas om datumet inte är i år, eller om perioden går över ett årsskifte (då på båda ändarna).
- const crosses=!!a&&!!b&&a.slice(0,4)!==b.slice(0,4);
- const fmt=day=>{const d=new Date(day+'T12:00:00');if(Number.isNaN(+d))return '';const o={day:'numeric',month:'short'};if(crosses||d.getFullYear()!==thisYear)o.year='numeric';return d.toLocaleDateString(lang,o).replace(/\./g,'');};
+ const en=tlSettings.language==='en',lang=en?'en-GB':'sv-SE';
+ const fmt=day=>{const d=new Date(day+'T12:00:00');if(Number.isNaN(+d))return '';return d.toLocaleDateString(lang,{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,'');};
  return !a&&!b?'':!b?(en?`from ${fmt(a)}`:`från ${fmt(a)}`):!a||a===b?fmt(b):`${fmt(a)} – ${fmt(b)}`;
 }
 function tlPeriodWindows(records){
