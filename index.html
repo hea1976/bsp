@@ -1690,7 +1690,7 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .hist-count-avg{margin:0;font-size:14px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.51'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.52'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3448,7 +3448,11 @@ function variants(f){
  return lead+(f.variants.length?variantDisplayOrder(f).map(i=>variantGroupHeading(f,i)+`<div class="variant-item"><strong>${esc(variantDisplayName(f,i))}</strong><div class="muted small">${esc(variantRoleDetail(f,i))}</div></div>`).join(''):'<p class="muted">Inga registrerade alternativ.</p>');
 }
 // Exercise history for the catalogue (0.11.0): per finished session, best single done work set of the exercise (reps or seconds) and the variant used.
-function tlExerciseHistory(fid,sessions){const f=FAM[fid];const out=[];if(!f)return out;for(const s of Array.isArray(sessions)?sessions:Array.isArray(model.sessions)?model.sessions:[]){const t=Date.parse(tlSessionDate(s));if(!Number.isFinite(t)||!Array.isArray(s.entries))continue;let best=0,sets=0,variant='',unit='reps';for(const e of s.entries){if(e.fid!==fid)continue;unit=e.unit==='sec'?'sec':'reps';for(const set of Array.isArray(e.sets)?e.sets:[]){if(!set?.done)continue;let used=false;for(const side of (e.sides?['a','b']:['a'])){if((set[side==='a'?'roleA':'roleB']||set.role||'work')!=='work')continue;const raw=String(set[side]??'').trim();if(!/^\d+$/.test(raw))continue;const n=Number(raw);if(n>0){best=Math.max(best,n);used=true;}}if(used)sets++;}if(best>0&&e.variant!==''&&e.variant!==null&&e.variant!==undefined&&f.variants?.[Number(e.variant)])variant=variantDisplayName(f,Number(e.variant));}if(best>0)out.push({t,date:localDay(tlSessionDate(s)),best,sets,variant,unit});}return out.sort((a,b)=>b.t-a.t);}
+const TL_EX_SAME=[['BS2-EX-001', 'BS-EX-001'], ['BS2-EX-002', 'BS-EX-008'], ['BS2-EX-008', 'BS-EX-009'], ['BS2-EX-003', 'BS-EX-016'], ['BS2-EX-009', 'BS-EX-017'], ['BS2-EX-007', 'BS-EX-002'], ['BS2-EX-005', 'BS-EX-021'], ['BS2-EX-006', 'BS-EX-025'], ['BS2-EX-013', 'BS-EX-003'], ['BS2-EX-014', 'BS-EX-005'], ['BS2-EX-016', 'BS-EX-014'], ['BS2-EX-017', 'BS-EX-010'], ['BS2-EX-018', 'BS-EX-012'], ['BS2-EX-021', 'BS-EX-018'], ['BS2-EX-022', 'BS-EX-019'], ['BS2-EX-023', 'BS-EX-020']];
+const TL_EX_GROUP=new Map();for(const g of TL_EX_SAME)for(const id of g)TL_EX_GROUP.set(id,g);
+const tlExGroup=fid=>TL_EX_GROUP.get(fid)||[fid];
+const tlExCanon=fid=>tlExGroup(fid)[0];
+function tlExerciseHistory(fid,sessions){const f=FAM[fid];const out=[];if(!f)return out;const ids=tlExGroup(fid);for(const s of Array.isArray(sessions)?sessions:Array.isArray(model.sessions)?model.sessions:[]){const t=Date.parse(tlSessionDate(s));if(!Number.isFinite(t)||!Array.isArray(s.entries))continue;let best=0,sets=0,variant='',unit='reps';for(const e of s.entries){if(!ids.includes(e.fid))continue;const ef=FAM[e.fid]||f;unit=e.unit==='sec'?'sec':'reps';for(const set of Array.isArray(e.sets)?e.sets:[]){if(!set?.done)continue;let used=false;for(const side of (e.sides?['a','b']:['a'])){if((set[side==='a'?'roleA':'roleB']||set.role||'work')!=='work')continue;const raw=String(set[side]??'').trim();if(!/^\d+$/.test(raw))continue;const n=Number(raw);if(n>0){best=Math.max(best,n);used=true;}}if(used)sets++;}if(best>0&&e.variant!==''&&e.variant!==null&&e.variant!==undefined&&ef.variants?.[Number(e.variant)])variant=variantDisplayName(ef,Number(e.variant));}if(best>0)out.push({t,date:localDay(tlSessionDate(s)),best,sets,variant,unit});}return out.sort((a,b)=>b.t-a.t);}
 // Best set per workout over time (0.14.0). Lines connect only sessions with the same variant; a dotted divider marks a variant change.
 function tlExerciseChart(h,en,chain,opt){opt=opt||{};const pts=h.slice(0,opt.max||12).reverse();if(pts.length<(opt.min||3))return '';const W=342,H=130,L=30,R=12,T=opt.labels?20:10,B=22,pw=W-L-R,ph=H-T-B,n=pts.length;const max=Math.max(...pts.map(x=>x.best));const step=max<=10?2:max<=20?5:max<=60?10:20;const top=Math.ceil(max/step)*step;
  const X=i=>L+(n<2?0:pw*i/(n-1)),Y=v=>T+ph-ph*v/top;let grid='';for(let v=0;v<=top;v+=step)grid+=`<line class="bs-chart-grid" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="bs-chart-tick" x="${L-6}" y="${Y(v)+3.5}" text-anchor="end">${v}</text>`;
@@ -4353,10 +4357,10 @@ function tlTrendInfoMarkup(weeks,view,en,lang){
  }
  return `<div class="tlt-info" role="status"><div class="tlt-info-head"><strong>${esc(range)}</strong>${close}</div><div class="tlt-info-sub">${esc(sub)}</div>${bodyHtml}</div>`;
 }
-// Trender · Övningar (0.17.0): bästa set per pass för en vald övning, inom valt datumfilter. Varje övning har sin egen historik (1.0- och 2.0-övningar är separata familjer).
+// Trender · Övningar (0.17.0): bästa set per pass för en vald övning, inom valt datumfilter. Motsvarande övningar i olika bokversioner slås ihop via TL_EX_SAME (0.18.52); historiken i modellen är oförändrad.
 function tlTrendExercises(records){
  const by=new Map();
- for(const r of records)for(const e of Array.isArray(r.entries)?r.entries:[])if(FAM[e.fid]&&!by.has(e.fid))by.set(e.fid,null);
+ for(const r of records)for(const e of Array.isArray(r.entries)?r.entries:[])if(FAM[e.fid]&&!by.has(tlExCanon(e.fid)))by.set(tlExCanon(e.fid),null);
  const out=[];
  for(const fid of by.keys()){const h=tlExerciseHistory(fid,records);if(h.length)out.push({fid,h});}
  return out.sort((a,b)=>b.h.length-a.h.length||FAM[a.fid].name.localeCompare(FAM[b.fid].name,'en'));
