@@ -1688,9 +1688,13 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .bs-set-freeze .ux-freeze-choice{min-height:44px}
 .hist-count-grid{border:1px solid var(--line);border-radius:var(--card-radius);background:var(--card);padding:var(--space-2) 0}
 .hist-count-avg{margin:0;font-size:14px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.bs-set-more-static{display:grid;gap:0}
+.bs-set-more-static .bs-set-freeze{padding:0}
+.bs-freeze-title{display:flex;align-items:center;min-height:40px;margin-top:0;color:var(--muted);font-size:13px;font-weight:700}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.55'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.56'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -3556,10 +3560,15 @@ function tlSetHeadHTML(e){
 }
 function tlSetOptsHTML(e){
  const en=tlSettings.language==='en';
- const lines=e.sets.map((s,i)=>setHTML(e,s,i,'opts')).join('');
- if(!lines.trim())return '';
- const filled=e.sets.some(s=>String(s.load??'').trim()||s.freeze||s.freezeA||s.freezeB);
- return `<details class="bs-set-more" ${uxAttr('bs-opts:'+e.id,!!filled)}><summary>${en?'Additional weight and Freeze':'Extra vikt och Freeze'}${filled?' · ✓':''}<span class="bs-set-option-chevron" aria-hidden="true">⌄</span></summary>${lines}</details>`;
+ const loads=e.sets.map((s,i)=>setHTML(e,s,i,'load')).join('');
+ const frz=e.sets.map((s,i)=>setHTML(e,s,i,'freeze')).join('');
+ const loadFilled=e.sets.some(s=>String(s.load??'').trim());
+ const frzFilled=e.sets.some(s=>s.freeze||s.freezeA||s.freezeB);
+ let out='';
+ // Extra vikt är hopfälld; Freeze ligger alltid synlig på egen rad (0.18.56).
+ if(loads.trim())out+=`<details class="bs-set-more" ${uxAttr('bs-opts:'+e.id,loadFilled)}><summary>${en?'Additional weight':'Extra vikt'}${loadFilled?' · ✓':''}<span class="bs-set-option-chevron" aria-hidden="true">⌄</span></summary>${loads}</details>`;
+ if(frz.trim())out+=`<div class="bs-set-more-static"><strong class="bs-freeze-title">Freeze${frzFilled?' · ✓':''}</strong>${frz}</div>`;
+ return out;
 }
 function setHTML(e,s,i,part){
  const en=tlSettings.language==='en';
@@ -3576,10 +3585,11 @@ function setHTML(e,s,i,part){
    <div class="bs-set-option-body"><label class="field loadfield"><span class="label">${en?'Weight':'Extra vikt'} (${esc(tlSettings.massUnit)}) · ${en?'optional':'valfritt'}</span><input type="text" inputmode="decimal" autocomplete="off" data-input="load" data-eid="${e.id}" data-index="${i}" ${s.done?'readonly aria-readonly="true"':''} aria-label="${esc(FAM[e.fid].name)} set ${i+1} ${en?'extra weight':'extra vikt'}" placeholder="${en?'e.g. 10 or 12.5':'t.ex. 10 eller 12,5'}" value="${esc(s.load??'')}"></label></div></details>`:'';
  const freezeInputs=showFreeze?(side?`<div class="ux-freeze-group" role="group" aria-label="Freeze (F) ${en?'by side':'per sida'}"><div class="ux-freeze-sides">${bsSideKeys(e).map(k=>freezeSides.includes(k)?`<label class="ux-freeze-choice"><input type="checkbox" data-change="freezeSide" data-side="${k}" data-eid="${e.id}" data-index="${i}" aria-label="Freeze (F) · ${k==='a'?(en?'left':'vänster'):(en?'right':'höger')}" ${sideFreeze(s,k)?'checked':''} ${s.done?'disabled':''}>${k==='a'?(en?'Left':'Vänster'):(en?'Right':'Höger')}</label>`:'<span aria-hidden="true"></span>').join('')}</div></div>`:`<label class="ux-freeze-choice"><input type="checkbox" data-change="freeze" data-eid="${e.id}" data-index="${i}" ${s.freeze?'checked':''} ${s.done?'disabled':''}>Freeze (F)</label>`):'';
  const freezeDetail=showFreeze?`<div class="bs-set-freeze">${freezeInputs}<p class="ux-freeze-help">${en?'For work set 2: maintain reps/time next workout while refining technique and range of motion. Freeze is a note, not a lock.':'För arbetsset 2: behåll reps/tid nästa gång och förbättra teknik och rörelseomfång. Freeze är en notering, inte en låsning.'}</p></div>`:'';
- if(part==='opts'){
-  if(!hasExtra&&!showFreeze)return '';
-  return `<div class="bs-set-opt-line"><strong>${esc(activeSetLabel(e,i))}</strong><div class="bs-set-options">${loadDetail}${freezeDetail}</div></div>`;
+ if(part==='load'){
+  if(!hasExtra)return '';
+  return `<div class="bs-set-opt-line"><strong>${esc(activeSetLabel(e,i))}</strong><div class="bs-set-options">${loadDetail}</div></div>`;
  }
+ if(part==='freeze')return freezeDetail;
  {
   const warmTag=side&&(sideRole(s,'a')==='warmup'||sideRole(s,'b')==='warmup')?' bs-set-row-warm':(!side&&s.role==='warmup'?' bs-set-row-warm':'');
   return `<div class="set bs-set-row ${side?'side':''}${warmTag} ${s.done?'done':''} ${isActive?'is-active':''}" data-bs-eid="${e.id}"><strong class="bs-set-row-label">${esc(activeSetLabel(e,i))}</strong><div class="bs-set-row-fields">${first}</div><label class="check"><input type="checkbox" data-change="done" data-eid="${e.id}" data-index="${i}" ${s.done?'checked':''} aria-label="${en?'Done':'Klart'} ${esc(activeSetLabel(e,i))}"><span>${en?'Done':'Klart'}</span></label></div>`;
