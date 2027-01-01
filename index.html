@@ -1696,7 +1696,7 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .tl-period-dates{margin:0;padding:0 2px}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.61'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.62'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -4356,7 +4356,7 @@ function tlTrendWeeks(records){
 }
 function tlTrendScale(max){const steps=[1,2,4,5,8,10,16,20,25,40,50,100];const step=steps.find(x=>Math.ceil(Math.max(max,1)/x)<=4)||100,top=Math.max(step,Math.ceil(max/step)*step),ticks=[];for(let v=0;v<=top;v+=step)ticks.push(v);return {top,ticks};}
 function tlTrendChartMarkup(weeks,view,en){
- const W=326,H=170,pl=26,pr=6,pt=12,pb=22,n=weeks.length,bw=(W-pl-pr)/n,goal=tlWeeklyGoal();
+ const W=326,H=170,pl=26,pr=6,pt=22,pb=22,n=weeks.length,bw=(W-pl-pr)/n,goal=tlWeeklyGoal();
  const lang=en?(tlSettings.region==='US'?'en-US':'en-GB'):'sv-SE',lab=w=>w.start.toLocaleDateString(lang,{day:'numeric',month:'numeric'});
  const chainOf=w=>TL_MOVEMENT_CHAINS.map(c=>[c,w.sets[c].sets]);
  const totals=weeks.map(w=>view==='sessions'?w.pass:chainOf(w).reduce((a,[,v])=>a+v,0));
