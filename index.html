@@ -1694,7 +1694,7 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .bs-freeze-title{display:flex;align-items:center;min-height:40px;margin-top:0;color:var(--muted);font-size:13px;font-weight:700}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.56'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.57'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2273,7 +2273,7 @@ function validBackupData(data){
  if(Object.keys(data.remembered).length>1000||Object.keys(data.addons).length>2000)return false;
  for(const [key,value] of Object.entries(data.remembered))if(typeof key!=='string'||!FAM[key]||!validVariantIndex(key,value))return false;
  for(const value of Object.values(data.addons))if(!Array.isArray(value)||value.length>200||value.some(fid=>typeof fid!=='string'||!FAM[fid]))return false;
- const checkEntry=e=>plain(e)&&tlValidVariantStamp(e)&&typeof e.id==='string'&&e.id.length>0&&typeof e.fid==='string'&&!!FAM[e.fid]&&Array.isArray(e.sets)&&e.sets.length<=100&&validVariantIndex(e.fid,e.variant)&&['reps','sec'].includes(e.unit)&&(!e.modifiers||(plain(e.modifiers)&&(!('balanceSupport' in e.modifiers)||typeof e.modifiers.balanceSupport==='boolean')&&(!('elevationCm' in e.modifiers)||tlHeightNumber(e.modifiers.elevationCm)!==null)&&(!tlIsPull(e.fid)||((e.modifiers.equipment===undefined&&e.modifiers.grip===undefined)||tlPullValidChoice(e.modifiers.equipment,e.modifiers.grip)))))&&e.sets.every(x=>plain(x)&&scalar(x.a)&&scalar(x.b)&&scalar(x.load)&&typeof x.done==='boolean'&&(!('freeze' in x)||typeof x.freeze==='boolean')&&(!('freezeA' in x)||typeof x.freezeA==='boolean')&&(!('freezeB' in x)||typeof x.freezeB==='boolean')&&(!('role' in x)||['work','warmup'].includes(x.role))&&(!('roleA' in x)||['work','warmup','skip'].includes(x.roleA))&&(!('roleB' in x)||['work','warmup','skip'].includes(x.roleB))&&(!('completedAt' in x)||safeDate(x.completedAt)));
+ const checkEntry=e=>plain(e)&&tlValidVariantStamp(e)&&typeof e.id==='string'&&e.id.length>0&&(e.sideFirst===undefined||e.sideFirst==='a'||e.sideFirst==='b')&&typeof e.fid==='string'&&!!FAM[e.fid]&&Array.isArray(e.sets)&&e.sets.length<=100&&validVariantIndex(e.fid,e.variant)&&['reps','sec'].includes(e.unit)&&(!e.modifiers||(plain(e.modifiers)&&(!('balanceSupport' in e.modifiers)||typeof e.modifiers.balanceSupport==='boolean')&&(!('elevationCm' in e.modifiers)||tlHeightNumber(e.modifiers.elevationCm)!==null)&&(!tlIsPull(e.fid)||((e.modifiers.equipment===undefined&&e.modifiers.grip===undefined)||tlPullValidChoice(e.modifiers.equipment,e.modifiers.grip)))))&&e.sets.every(x=>plain(x)&&scalar(x.a)&&scalar(x.b)&&scalar(x.load)&&typeof x.done==='boolean'&&(!('freeze' in x)||typeof x.freeze==='boolean')&&(!('freezeA' in x)||typeof x.freezeA==='boolean')&&(!('freezeB' in x)||typeof x.freezeB==='boolean')&&(!('role' in x)||['work','warmup'].includes(x.role))&&(!('roleA' in x)||['work','warmup','skip'].includes(x.roleA))&&(!('roleB' in x)||['work','warmup','skip'].includes(x.roleB))&&(!('completedAt' in x)||safeDate(x.completedAt)));
  const checkPass=(p,finished)=>plain(p)&&tlKnownProgramRef(p.programRef)&&(p.kind!=='custom'||(p.slot==='custom'&&p.programRef?.id==='tension-log-custom'&&typeof p.customName==='string'&&p.customName.trim().length>0&&p.customName.length<=80))&&typeof p.id==='string'&&p.id.length>0&&typeof p.slot==='string'&&!!FOCUS[p.slot]&&(p.planId==null||!!PLAN[p.planId])&&Array.isArray(p.entries)&&p.entries.length<=200&&p.entries.every(checkEntry)&&(p.started==null||safeDate(p.started))&&(!finished||safeDate(p.finished))&&(!('bodyweight' in p)||scalar(p.bodyweight))&&(!('notes' in p)||typeof p.notes==='string')&&(!('timeTracking' in p)||bsValidTiming(p.timeTracking));
  if(!data.sessions.every(x=>checkPass(x,true)))return false;
  if(data.draft&&!checkPass(data.draft,false))return false;
@@ -2531,6 +2531,7 @@ function bsSideGroup(fid){
 }
 function bsSideFirst(e){
  if(!e?.sides)return 'a';
+ if(e.sideFirst==='a'||e.sideFirst==='b')return e.sideFirst; // ordning som stämplades när passet sparades
  const override=model?.preferences?.sideFirstByFid?.[e.fid];
  if(override==='a'||override==='b')return override;
  const group=bsSideGroup(e.fid);
@@ -3520,7 +3521,7 @@ function performanceMessage(e){
 function setLabel(sets,i,history=false){const before=sets.slice(0,i),warm=sets[i].role==='warmup';const n=before.filter(x=>(x.role==='warmup')===warm).length+1;return warm?'U'+n:'Set '+n}
 // Display the actual work/warm-up numbering independently for each side.
 function sideSetLabel(e,i,k){const s=e.sets[i],role=sideRole(s,k);if(role==='skip')return '';const n=e.sets.slice(0,i).filter(z=>sideRole(z,k)===role).length+1;return role==='warmup'?'U'+n:'Set '+n;}
-function activeSetLabel(e,i){if(!e.sides)return setLabel(e.sets,i);const left=sideSetLabel(e,i,'a'),right=sideSetLabel(e,i,'b');if(left&&right&&left===right)return left;return [left&&'V '+left,right&&'H '+right].filter(Boolean).join(' · ');}
+function activeSetLabel(e,i){if(!e.sides)return setLabel(e.sets,i);const left=sideSetLabel(e,i,'a'),right=sideSetLabel(e,i,'b');if(left&&right&&left===right)return left;const parts={a:left&&'V '+left,b:right&&'H '+right};return bsSideKeys(e).map(k=>parts[k]).filter(Boolean).join(' · ');}
 // Freeze is a technique/progression note on actual WORK set 2, never a lock.
 // Side-specific work numbering survives independent Double Tap reclassification.
 function secondWorkSide(e,i,k){return sideRole(e.sets[i],k)==='work'&&e.sets.slice(0,i+1).filter(z=>sideRole(z,k)==='work').length===2;}
@@ -3685,7 +3686,7 @@ function previousPerformance(e){
   const n=x.sides?Math.max(nA,nB):nA;
   const load=String(z.load??'').trim();
   const loadText=load&&Number(load.replace(',','.'))!==0?` <span class="ux-prior-load">· +${esc(tlMassFromStorage(load,true))} ${esc(tlSettings.massUnit)}</span>`:'';
-  rows.push(`<div class="ux-prior-set"><strong>Set ${n}</strong><span>${esc((x.sides?bsSideKeys(e).map(k=>k==='a'?a:b):[a]).filter(Boolean).join(' · '))}${loadText}</span></div>`);
+  rows.push(`<div class="ux-prior-set"><strong>Set ${n}</strong><span>${esc((x.sides?bsSideKeys(x).map(k=>k==='a'?a:b):[a]).filter(Boolean).join(' · '))}${loadText}</span></div>`);
  }
  if(!rows.length)return '';
  // Rubrikraden på kortet visar redan repsen: upprepa dem bara när rutan tillför något (Freeze-markering eller varierande extra vikt).
@@ -5642,7 +5643,7 @@ function bsHistorySetCard(e,x,i){
  const unit=e.unit==='sec'?(lang?'sec':'sek'):'reps';
  const head=e.sides?activeSetLabel(e,i):setLabel(e.sets,i,true);
  const status=x.done?'✓':'○';
- const lines=e.sides?[['a',lang?'L':'V'],['b',lang?'R':'H']].map(([k,side])=>{
+ const lines=e.sides?bsSideKeys(e).map(k=>[k,k==='a'?(lang?'L':'V'):(lang?'R':'H')]).map(([k,side])=>{
   const role=sideRole(x,k);
   if(role==='skip')return `<span class="bs-history-set-value">${side} · ${lang?'not applicable':'ej aktuellt'}</span>`;
   const val=String(x[k]??'').trim();
@@ -6023,6 +6024,7 @@ function finishNow(){
  const finishAt=a.kind==='retro'&&a.retroFinished?a.retroFinished:bsPaused(a)?(a.timeTracking.blocks.at(-1)?.finished||now()):now();
  const recorded={...asJSON(a),finished:finishAt};
  if(bsTrackable(recorded))bsCloseBlock(recorded,finishAt);
+ for(const e of recorded.entries)if(e.sides&&e.sideFirst===undefined)e.sideFirst=bsSideFirst(e);
  if(a.kind==='next')recorded.rotationStep=tlHistoryRotationCursor(a.planId,model.sessions);
  model.sessions.push(recorded);
  // Consume a plan only if the intended action was actually performed.
