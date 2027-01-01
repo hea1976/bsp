@@ -1694,7 +1694,7 @@ html .bs-chain-row[data-chain] .bs-chain-track.dual{background:none}
 .bs-freeze-title{display:flex;align-items:center;min-height:40px;margin-top:0;color:var(--muted);font-size:13px;font-weight:700}
 </style></head><body><div id="root"></div><script>
 const PROGRAM_VERSION='2.0'; // Vilken version av Matts bok programmet följer.
-const APP_VERSION='0.18.57'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
+const APP_VERSION='0.18.58'; // Enda platsen för appens version. Filnamn och LÄS_MIG ska matcha.
 // Prestanda: Intl-formaterare är dyra att skapa. Cachas per språk+alternativ (formaterarna är tillståndslösa).
 const tlIntlCache=new Map();
 function tlIntl(kind,locale,opts){const k=kind+'|'+locale+'|'+(opts?JSON.stringify(opts):'');let f=tlIntlCache.get(k);if(!f){f=new Intl[kind](locale,opts);tlIntlCache.set(k,f);}return f;}
@@ -2526,7 +2526,7 @@ function tlSided(fid,variant){const f=FAM[fid];if(!f)return false;if(unilateral(
 // Side Plank is classified as core, while hip abduction/adduction are lower body.
 function bsSideGroup(fid){
  if(fid==='BS-EX-025'||fid==='BS2-EX-006')return 'core';
- if(['BS-EX-016','BS-EX-023','BS-EX-024','BS-EX-021','BS-EX-018','BS2-EX-003','BS2-EX-005','BS2-EX-021','BS2-EX-022','BS2-EX-024'].includes(fid))return 'lower';
+ if(['BS-EX-016','BS-EX-023','BS-EX-024','BS-EX-021','BS-EX-018','BS2-EX-003','BS2-EX-005','BS2-EX-021','BS2-EX-022','BS2-EX-024','BS2-EX-009'].includes(fid))return 'lower';
  return 'upper';
 }
 function bsSideFirst(e){
